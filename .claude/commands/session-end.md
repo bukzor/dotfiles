@@ -37,6 +37,11 @@ Key questions:
   the loose-ends sweep misses it. The batch belongs in the
   brief/register its ruling sitting reads
   (`Skill(review-open-questions)`), not only in a devlog or breadcrumb.
+
+  > [!@bukzor] 2026-11-29: "agent-authority claims are tentative, not a
+  > todo list". Sweeping them means marking them (`[!DRAFT]`, agent
+  > standing) where a ruling sitting will find them -- never checkboxes,
+  > and never presented as work awaiting the owner.
 - If `Skill(llm-design-kb)`: run the maintenance checklist from that skill
 - If `Skill(subagent-handoffs)`: is each handoff collection this session
   touched closeable? Closeable means its plan's success criteria pass and
