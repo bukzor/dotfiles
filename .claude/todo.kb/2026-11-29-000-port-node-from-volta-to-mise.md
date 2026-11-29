@@ -67,22 +67,34 @@ one job: managing the node version. That choice no longer holds up:
 - [x] Find where musl node builds come from: unofficial-builds.nodejs.org
   covers linux-x64-musl for every major from v8.16.0 (2019) through v26.13.1
   (2026-11-11), one day behind nodejs.org's newest stable.
-- [ ] Port, as sub-agent units (`Skill(subagent-handoffs)`), handoffs in
+- [x] Port, as sub-agent units (`Skill(subagent-handoffs)`), handoffs in
   `2026-11-29-000-port-node-from-volta-to-mise.kb/`:
   - [x] Wave 1: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-001-node-ledger.md>
     -- the node design ledger, with the mise behavior it rests on checked
   - [x] Wave 2: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-002-repo-port.md>
     -- setup, mise config, env.d, references; a fresh-HOME bootstrap test
-  - [ ] Wave 3: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-003-buck-win10-migration.md>
+  - [x] Wave 3: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-003-buck-win10-migration.md>
     -- buck-win10's live switch, and its `~/.volta` retired
-- [ ] penguin and macOS: run `setup/node.sh`, retire `~/.volta`. After the
-  last host, drop `.volta` from `.gitignore`.
+- [ ] Rule on how "latest" moves forward: mise's own daily auto-update on
+  the first shim call (`tool_update.global_auto`, NEWEST_DEFAULT, the
+  ledger's `[!DRAFT]`), or a `mise upgrade node` step in the nightly
+  `bin/pnpm-upgrade-g`, ahead of its smoke test. Then a unit applies the
+  ruling, and clears `todo: true` from the node claims that are now built
+  (`grep -rl '^todo: true' docs/dev/design.kb/node.kb/`).
+- [ ] penguin and macOS: run `setup/node.sh`, retire `~/.volta`. penguin's
+  first `mise install` also settles whether `node.compile = false` behaves
+  on glibc (NODE_COMPILE is inferred there, not observed). After the last
+  host, drop `.volta` from `.gitignore`.
 
 ## Success Criteria
 
-- [ ] A fresh Alpine host and a fresh glibc host each install both the
+- [~] A fresh Alpine host and a fresh glibc host each install both the
   latest node and an old LTS through the chosen tool, and both versions run.
-- [ ] No dotfiles path references volta.
+  - [x] Alpine: buck-win10, 2026-11-29 (26.13.1 default, 20.20.2 side by
+    side, both musl; unit 003)
+  - [ ] glibc: penguin
+- [ ] No dotfiles path references volta. Only `.gitignore`'s `.volta` line
+  is left, plus the struck VOLTA claim and the ADRs' history.
 
 ## Notes
 
