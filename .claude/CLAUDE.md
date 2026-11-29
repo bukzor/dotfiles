@@ -99,7 +99,7 @@ Bash(date -Is):
 
 # Reference
 
-Available tools: brew gh uv pnpm volta rustup
+Available tools: brew gh uv pnpm mise rustup
 
 ## Scratch and Throwaway Files
 

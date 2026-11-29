@@ -1,0 +1,10 @@
+# mise's whole configuration: it manages node and nothing else.
+# Design: ~/docs/dev/design.kb/node.kb/components.kb/mise-config.md
+[settings]
+node.compile = false # fetch a prebuilt (musl on Alpine) node, never build one
+not_found_system_fallback = false # a shim errors rather than run another node
+shims.exclude = ["corepack"] # `pnpm add -g corepack` owns corepack
+tool_update.global_auto = true # moves "latest" to the newest release daily
+
+[tools]
+node = "latest"
