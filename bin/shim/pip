@@ -1,2 +1,15 @@
 #!/bin/sh
-python -m pip "$@"
+# pip, pip3 (a symlink here): `uv pip`, aimed at the home workspace's
+# environment (~/.venv, the one `python` runs in) from every directory.
+#
+# Installs here are undeclared. `python`'s own syncs (`uv run`) keep them;
+# a plain `uv sync` in ~ removes them. To keep a package, declare it:
+# `uv add --project ~ NAME`.
+set -eu
+
+venv=$HOME/.venv
+[ -d "$venv" ] || "$HOME/bin/python" -c '' # creates ~/.venv (and uv) lazily
+case "${1:-}" in
+  --version | -V) exec uv --version ;; # `uv pip` has no version flag
+esac
+VIRTUAL_ENV=$venv exec uv pip "$@"
