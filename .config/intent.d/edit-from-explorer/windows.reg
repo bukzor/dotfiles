@@ -1,0 +1,76 @@
+Windows Registry Editor Version 5.00
+
+; Explorer opens technical files in WSL nvim, in a Windows Terminal tab.
+; Apply with ~/bin/wsl-only/windows-reg-apply.
+;
+; Per extension: WSL.nvim becomes the class default and joins "Open with";
+; deleting UserChoice drops any app picked earlier, so the class default
+; wins. (UserChoice is hash-guarded against writes, not against deletion.)
+
+[-HKEY_CURRENT_USER\Software\Classes\WSL.nvim]
+
+[HKEY_CURRENT_USER\Software\Classes\WSL.nvim]
+@="Neovim (WSL)"
+
+[HKEY_CURRENT_USER\Software\Classes\WSL.nvim\DefaultIcon]
+@="C:\\Windows\\System32\\wsl.exe,0"
+
+[HKEY_CURRENT_USER\Software\Classes\WSL.nvim\shell\open]
+"FriendlyAppName"="Neovim (WSL)"
+
+[HKEY_CURRENT_USER\Software\Classes\WSL.nvim\shell\open\command]
+@="wt.exe -w 0 new-tab wsl.exe --cd ~ --exec bin/wsl-only/edit-windows-path \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\.cfg]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.cfg\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.cfg\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.conf]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.conf\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.conf\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.css]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.css\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.css\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.ini]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.ini\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.ini\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.json]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.json\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.json\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.toml]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.toml\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.toml\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.xml]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.xml\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.xml\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.yaml]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.yaml\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.yaml\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.yml]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.yml\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.yml\UserChoice]

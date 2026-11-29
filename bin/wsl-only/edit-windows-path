@@ -1,0 +1,22 @@
+#!/bin/bash
+# edit-windows-path - open Windows paths (C:\..., \\wsl.localhost\...) in nvim.
+# Explorer's "open" verb for WSL.nvim runs this through `wsl.exe --exec`,
+# which skips shell init, so ~/.profile is sourced first: nvim needs the
+# login environment (PATH, tool config). See
+# ~/.config/intent.d/edit-from-explorer/windows.reg.
+
+# before `set -u`: .profile is not written to run under nounset
+# shellcheck source=/dev/null
+. "$HOME/.profile"
+
+set -euo pipefail
+export DEBUG="${DEBUG:-0}"
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+paths=()
+for winpath in "$@"; do
+  paths+=("$(wslpath -u "$winpath")")
+done
+exec nvim -- "${paths[@]}"

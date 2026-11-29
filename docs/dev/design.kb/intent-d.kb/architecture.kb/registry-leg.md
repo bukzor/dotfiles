@@ -1,7 +1,6 @@
 ---
 label: REG_LEG
 standing: user
-todo: true
 why:
   - ../goals.kb/intent-first-axis.md
   - ../architecture.md
