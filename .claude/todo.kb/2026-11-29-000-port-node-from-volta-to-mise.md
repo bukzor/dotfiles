@@ -3,7 +3,7 @@ managed-by: Skill(llm-subtask)
 status: in-progress
 ---
 
-# Revisit the ADR that settles on volta for node
+# Port node off volta, onto mise
 
 **Priority:** Medium. Nothing is broken on a host that already has a node,
 but a fresh Alpine host can't get past `setup/volta.sh`, and volta will only
@@ -58,32 +58,25 @@ one job: managing the node version. That choice no longer holds up:
 
 ## Implementation Steps
 
-- [~] Shortlist the candidates and check each one's musl story on buck-win10
-  itself, not from documentation alone:
-  - [x] mise (upstream's recommendation): works on buck-win10 (2026-11-29),
-    see "Trial findings" below
-  - [ ] fnm
-  - [ ] pnpm's own node management (`pnpm env`, or `devEngines.runtime` in
-    pnpm 11+), which would make pnpm the single authority for both node and
-    the global tools
-  - [ ] nvm / n (fallbacks)
+- [x] Choose the tool: mise. It passed the musl trial on buck-win10 (see
+  "Trial findings" below), so fnm, nvm/n and pnpm's own node management
+  were not trialed.
+
+  > [!@bukzor] 2026-11-29: "let's commit the plan then get to work porting
+  > off volta onto mise". That settles mise as a tool separate from pnpm.
 - [x] Find where musl node builds come from: unofficial-builds.nodejs.org
   covers linux-x64-musl for every major from v8.16.0 (2019) through v26.13.1
   (2026-11-11), one day behind nodejs.org's newest stable.
-- [ ] Record the decision as a claims ledger,
-  `docs/dev/design.kb/node.md` plus `node.kb/`, shaped like `python.kb/`. ADRs
-  are no longer written; claims.kb replaced them. The ledger states the
-  choice, the musl mechanism, and what replaces `volta which node` and
-  `volta fetch`. It also converts the live commitments of ADRs 2026-02-13-000,
-  2026-08-27-000 and 2026-09-10-000 into claims, with volta's role as a
-  struck claim.
-- [ ] Migrate: update `setup/`, the `env.d` files and `bin/corepack`. Remove
-  `~/.volta` on each host.
-
-## Open Questions
-
-- Should a node-version manager be pnpm's job (so one tool owns node and the
-  global tools), or a separate tool's (so pnpm itself can be bootstrapped)?
+- [ ] Port, as sub-agent units (`Skill(subagent-handoffs)`), handoffs in
+  `2026-11-29-000-port-node-from-volta-to-mise.kb/`:
+  - [ ] Wave 1: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-001-node-ledger.md>
+    -- the node design ledger, with the mise behavior it rests on checked
+  - [ ] Wave 2: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-002-repo-port.md>
+    -- setup, mise config, env.d, references; a fresh-HOME bootstrap test
+  - [ ] Wave 3: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-003-buck-win10-migration.md>
+    -- buck-win10's live switch, and its `~/.volta` retired
+- [ ] penguin and macOS: run `setup/node.sh`, retire `~/.volta`. After the
+  last host, drop `.volta` from `.gitignore`.
 
 ## Success Criteria
 

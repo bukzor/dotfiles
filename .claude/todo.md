@@ -19,9 +19,9 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [ ] <https:todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md> -- after
       the three `standing: open` rulings in `docs/dev/design.kb/intent-d.kb/`
 
-- [ ] <https:todo.kb/2026-11-29-000-Revisit-the-ADR-that-settles-on-volta-for-node.md>
-      -- volta is unmaintained and glibc-only; need a volta-class replacement
-      that also works on musl
+- [~] <https:todo.kb/2026-11-29-000-port-node-from-volta-to-mise.md>
+      -- volta is unmaintained and glibc-only; mise replaces it (passed the
+      musl trial 2026-11-29)
 
 - [ ] Decide how `llm.kb-validate` and `llm-claims-kb-*` reach `PATH` now that
       `llm-kb`/`llm-claims-kb` are out of the home workspace (`2e57761`).
