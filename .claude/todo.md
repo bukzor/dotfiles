@@ -19,10 +19,15 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [ ] <https:todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md> -- after
       the three `standing: open` rulings in `docs/dev/design.kb/intent-d.kb/`
 
+- [ ] <https:todo.kb/2026-11-29-000-Revisit-the-ADR-that-settles-on-volta-for-node.md>
+      -- volta is unmaintained and glibc-only; need a volta-class replacement
+      that also works on musl
+
 - [ ] Decide how `llm.kb-validate` and `llm-claims-kb-*` reach `PATH` now that
       `llm-kb`/`llm-claims-kb` are out of the home workspace (`2e57761`).
-      `~/.venv/bin` supplies them today; the next `uv sync` in `~` removes
-      them. Candidate: `uv tool install --editable` from
+      They are gone: `~/.venv` was empty from 2026-11-27, and the
+      2026-11-29 `uv sync` (python-on-path, buck-win10) didn't bring them
+      back. Today nothing on PATH supplies them. Candidate: `uv tool install --editable` from
       `bukzor-agent-skills`. Owner's ruling first. Also: should `chatfs-cli`
       stay a home workspace member? See the 2026-10-01-000 devlog.
 
