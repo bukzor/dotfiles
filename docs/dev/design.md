@@ -34,6 +34,9 @@ Subsystems:
   > (`design.kb/intent-d.kb/mission-scope.md`).
 - `python` -- how the dotfiles manage Python: interpreters, the bare names,
   the home workspace, and the tools the dotfiles install.
+- `node` -- how the dotfiles manage node: the default node and the bare
+  names, versions fetched beside it, and pnpm, corepack and the global npm
+  tools on top.
 
 ## Scans
 

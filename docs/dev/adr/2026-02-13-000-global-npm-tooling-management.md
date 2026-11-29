@@ -1,7 +1,7 @@
 # Global npm tooling management
 
 **Date:** 2026-02-13
-**Status:** Accepted -- mechanism superseded by [2026-08-27-000]
+**Status:** Converted to claims in `../design.kb/node.md` (2026-11-29), which binds from now on; volta's role is struck there (VOLTA)
 
 ## Context
 

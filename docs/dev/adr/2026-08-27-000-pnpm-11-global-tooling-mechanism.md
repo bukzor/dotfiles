@@ -1,7 +1,7 @@
 # pnpm 11 global tooling mechanism
 
 **Date:** 2026-08-27
-**Status:** Accepted -- corepack's source superseded by [2026-09-10-000]
+**Status:** Converted to claims in `../design.kb/node.md` (2026-11-29), which binds from now on
 
 ## Context
 

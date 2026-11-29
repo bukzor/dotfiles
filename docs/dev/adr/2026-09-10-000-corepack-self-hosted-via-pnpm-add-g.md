@@ -1,7 +1,7 @@
 # Corepack self-hosted via `pnpm add -g`
 
 **Date:** 2026-09-10
-**Status:** Accepted
+**Status:** Converted to claims in `../design.kb/node.md` (2026-11-29), which binds from now on
 
 ## Context
 
