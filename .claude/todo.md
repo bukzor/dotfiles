@@ -60,6 +60,11 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
   - [ ] close the plan once the user is satisfied: record its commit range, `git rm -r` its kb
 - [ ] [todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md](todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md) — 009 carried penguin's uncommitted state onto main uncommitted; close this with the reunify plan (and the D6 items above)
 - [ ] buck-win10: trash the pnpm `claude` (`~/.local/share/pnpm/claude` + its package) once no session runs it; the native install in `~/.local/bin` replaces it (`installMethod: native`, reunify 006 [!DRAFT])
+- [ ] buck-win10: delete `~/.local/bin/python` and `python3`, left by the
+      dropped `uv python install --default`. First rebuild mason's basedpyright
+      venv through `~/bin/python` (`:MasonInstall --force basedpyright`, from `~`).
+      Its `pyvenv.cfg` `home` is `~/.local/bin`, and it is their last user.
+      See `docs/dev/design.kb/python.kb/architecture.kb/default-link.md`.
 - [ ] buck-win10: after the next WSL restart, confirm the AppData mount returns (`findmnt ~/.config/windows`; runit `windows-appdata` service, `8a0b0b2`)
 - [ ] buck-win10: after the next Windows reboot, run
       `powershell ~/lib/wsl-only/key-events.ps1` and confirm
