@@ -20,7 +20,6 @@ dev = [
 
 [tool.uv.workspace]
 members = [
-    "repo/github.com/bukzor/bukzor.rust-practice/claude-jsonl-display/python",
     ".",
     "repo/github.com/bukzor/prototype.chatfs/packages/chatfs-cli",
 ]

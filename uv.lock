@@ -1,12 +1,11 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 
 [manifest]
 members = [
     "bukzor-home",
     "chatfs-cli",
-    "claude-jsonl-display",
 ]
 
 [[package]]
@@ -91,11 +90,6 @@ requires-dist = [
     { name = "python-typed-json" },
 ]
 provides-extras = ["dev"]
-
-[[package]]
-name = "claude-jsonl-display"
-version = "0.1.0"
-source = { editable = "repo/github.com/bukzor/bukzor.rust-practice/claude-jsonl-display/python" }
 
 [[package]]
 name = "colorama"
