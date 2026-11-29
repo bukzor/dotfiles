@@ -3,7 +3,7 @@ Windows Registry Editor Version 5.00
 ; Explorer opens technical files in WSL nvim. Bare `wt.exe` (no -w) obeys
 ; Terminal's windowingBehavior, as "Open in Terminal" does: by default, a
 ; new window.
-; Apply with ~/bin/wsl-only/windows-reg-apply.
+; Apply with ~/bin/intent.d-apply.
 ;
 ; Three reaches, widest first:
 ;   *        -- every file: listed in "Open with > Choose another app"

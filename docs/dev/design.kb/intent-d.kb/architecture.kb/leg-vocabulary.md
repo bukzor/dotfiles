@@ -12,8 +12,8 @@ why:
 
 `env.sh` (every invocation) · `login.sh` (login shells) · `rc.sh`
 (interactive, any shell) · `bashrc` · `zshrc` · `inputrc` ·
-`tmux.conf` · `init.lua` · `windows.reg` (the per-user Windows
-registry, REG_LEG). A leg may require only legs whose context
+`tmux.conf` · `init.lua` · `windows.reg` (the Windows registry,
+REG_LEG). A leg may require only legs whose context
 contains its own (GUARD_MONO): `bashrc` may require `env.sh`; `env.sh`
 may not require `bashrc`. `login.sh` replaces the earlier `profile`,
 which nvim does not detect (FT_DETECT).

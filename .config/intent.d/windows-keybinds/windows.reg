@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; Windows keybinds, remapped in the keyboard driver:
+;   CapsLock   -> Left-Shift
+;   Left-Win   -> Left-Ctrl   (the key usually meant when Win is hit by accident)
+;   Right-Ctrl -> Win
+;   Menu       -> Win         (Right-Ctrl's switch sends nothing, as of 2026-11)
+; Machine-wide: importing needs admin, and the driver reads it only at boot.
+; Check the result with ~/lib/wsl-only/key-events.ps1.
+;
+; Scancode Map layout: 8 zero bytes, a DWORD entry count (remaps + 1),
+; then one DWORD per remap -- <new scancode><old scancode>, each a
+; little-endian WORD (e0-prefixed keys as e0 in the high byte) -- then a
+; zero DWORD terminator.
+;
+; This sets only the value; the key also holds DosKeybCodes and DosKeybIDs,
+; so it is not deleted and recreated.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard Layout]
+"Scancode Map"=hex:00,00,00,00,00,00,00,00,05,00,00,00,\
+  2a,00,3a,00,\
+  1d,00,5b,e0,\
+  5b,e0,1d,e0,\
+  5b,e0,5d,e0,\
+  00,00,00,00

@@ -9,5 +9,5 @@ PowerShell `Set-ItemProperty`/`New-Item` on `HKCU:`/`HKLM:`, regedit.
   for each key you'll touch (whole `HKCU\Software\Classes` is ~17MB; fine).
 - **Persistent state lives in a leg**: an intent's `windows.reg` under
   `~/.config/intent.d/` (its `CLAUDE.md` has the shape), applied by
-  `~/bin/wsl-only/windows-reg-apply`. A live write is for experiments;
+  `~/bin/intent.d-apply`. A live write is for experiments;
   fold whatever survives into the leg, then re-apply.

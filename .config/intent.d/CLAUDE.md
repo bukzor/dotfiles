@@ -6,10 +6,12 @@ Each directory is an intent (one behavior); each file in it is a leg, named
 for the context that consumes it, from a closed list. Design:
 `~/docs/dev/design.kb/intent-d.md` (the list: `intent-d.kb/architecture.kb/leg-vocabulary.md`).
 
-Live legs, and what applies them:
+`~/bin/intent.d-apply` applies the tree. Live legs, and what applies them:
 
-- `windows.reg` -- `~/bin/wsl-only/windows-reg-apply` imports every one.
-  A leg deletes the subtrees it owns before recreating them; check
+- `windows.reg` -- every one goes to `~/bin/wsl-only/windows-reg-apply
+  FILE...` in one call (elevated: one UAC prompt).
+  A leg deletes the subtrees it owns before recreating them; in a key it
+  shares (`windows-keybinds/`), it sets only its own values. Check
   file-association changes with `~/lib/wsl-only/open-with-handlers.ps1`.
 
 > [!TODO] Shell, tmux, and nvim legs (`env.sh`, `bashrc`, `zshrc`, ...) are

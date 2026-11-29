@@ -1,0 +1,13 @@
+#!/bin/bash
+# intent.d-apply -- apply ~/.config/intent.d to this machine.
+# The only leg applied so far is windows.reg: every one is imported, in a
+# single call (one UAC prompt). Registry changes some legs make take effect
+# only after a reboot; their comments say so.
+set -euo pipefail
+export DEBUG="${DEBUG:-0}"
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+find "$HOME/.config/intent.d" -name windows.reg -print0 |
+  xargs -0r windows-reg-apply

@@ -61,6 +61,12 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [ ] [todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md](todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md) — 009 carried penguin's uncommitted state onto main uncommitted; close this with the reunify plan (and the D6 items above)
 - [ ] buck-win10: trash the pnpm `claude` (`~/.local/share/pnpm/claude` + its package) once no session runs it; the native install in `~/.local/bin` replaces it (`installMethod: native`, reunify 006 [!DRAFT])
 - [ ] buck-win10: after the next WSL restart, confirm the AppData mount returns (`findmnt ~/.config/windows`; runit `windows-appdata` service, `8a0b0b2`)
+- [ ] buck-win10: after the next Windows reboot, run
+      `powershell ~/lib/wsl-only/key-events.ps1` and confirm
+      `intent.d/windows-keybinds/` took effect (Left-Win `vk=0xA2`, Menu
+      `vk=0x5B`, CapsLock `vk=0xA0`); then delete
+      `C:\Users\worki\OneDrive\Desktop\scancode.reg` (backup:
+      `~/trash/2026-11-29-keyboard-layout.before.reg`)
 - [ ] `setup/alpine/wsl.sh` writes a `wsl.conf` with no `[boot]` runsvdir command, so a freshly provisioned distro never starts runit
 - [ ] Build versioned `~/.terminfo` into the dotfiles repo
   - [ ] Decide repo layout (track `.tinfo` source vs. compiled `~/.terminfo/t/*` blob; symlink vs. deploy step)
