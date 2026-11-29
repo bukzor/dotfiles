@@ -41,7 +41,7 @@ dependencies = [
 [[package]]
 name = "bukzor-home"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "chatfs-cli" },
 ]
@@ -60,7 +60,7 @@ requires-dist = [{ name = "chatfs-cli", editable = "repo/github.com/bukzor/proto
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "bukzor-home", virtual = "." },
+    { name = "bukzor-home", editable = "." },
     { name = "pudb", specifier = ">=2025.1.5" },
     { name = "pynvim", specifier = ">=0.6.0" },
     { name = "pyyaml", specifier = ">=6.0.3" },

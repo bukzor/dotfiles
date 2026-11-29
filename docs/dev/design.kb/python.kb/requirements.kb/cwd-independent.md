@@ -4,6 +4,7 @@ standing: agent
 why:
   - ../goals.kb/home-member.md
   - ../goals.kb/one-owner.md
+  - ../goals.kb/rational.md
 ---
 
 # The same interpreter answers from every directory

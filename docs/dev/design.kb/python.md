@@ -14,6 +14,13 @@ stale-when: "the dotfiles install, run, or rely on a Python interpreter, package
 
 # python -- how the dotfiles manage Python
 
+**Design principle: rational.** Every Python behavior on every host follows
+from a decision recorded here, and from nothing else: one owner per command
+name, resolution from intended inputs only, the choice stated in
+configuration, nothing frozen that can change, and every dependency declared
+where it's used. RATIONAL (`python.kb/goals.kb/rational.md`) states the
+standard. Every other claim answers to it.
+
 In scope:
 
 - the interpreters on a host, and which one each caller reaches

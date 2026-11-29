@@ -11,9 +11,12 @@ P = Path
 p = Path("/a/b/c/d.txt")
 
 
-import bukzor.readline
-
-bukzor.readline.register_python_interactivehook()
+try:
+    import bukzor.readline
+except ImportError:  # a python outside the home workspace (~/.venv)
+    pass
+else:
+    bukzor.readline.register_python_interactivehook()
 
 
 from pprint import pprint

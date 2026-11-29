@@ -3,6 +3,7 @@ label: FIX_THE_CONFIG
 standing: user
 why:
   - latest.md
+  - rational.md
 authority:
   address: d1bf5615
   words: "you worked around an outdated configuration rather than updating. instead: update ~/.python-version"

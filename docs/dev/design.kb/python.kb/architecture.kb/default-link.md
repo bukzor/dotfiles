@@ -4,6 +4,7 @@ standing: user
 verdict: superseded
 why:
   - ../goals.kb/lazy.md
+  - ../goals.kb/rational.md
 authority:
   address: d1bf5615
   words: "sounds right to me."

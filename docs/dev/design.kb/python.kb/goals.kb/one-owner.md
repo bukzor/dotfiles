@@ -3,6 +3,7 @@ label: ONE_OWNER
 standing: agent
 why:
   - ../mission.md
+  - rational.md
 ---
 
 # The bare names have exactly one owner
