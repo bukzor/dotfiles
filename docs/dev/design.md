@@ -19,8 +19,8 @@ formal bases they rest on live beside this file as flat ledgers
 Subsystems:
 
 - `intent-d` -- how `~/.config/sh` is organized and loaded.
-- `python` -- which interpreter the bare names `python`/`python3` reach, and
-  with what packages.
+- `python` -- how the dotfiles manage Python: interpreters, the bare names,
+  the home workspace, and the tools the dotfiles install.
 
 ## Scans
 

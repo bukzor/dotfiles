@@ -9,19 +9,30 @@ non-claim-tokens:
   - PWD
   - PYTHONPATH
   - PYTHONSTARTUP
-stale-when: "`command -v python` is anything but `~/bin/python`, or `~/bin/python` stops running the home workspace's interpreter"
+stale-when: "the dotfiles install, run, or rely on a Python interpreter, package, or tool that no claim here accounts for -- or `~/bin/python` stops running the home workspace's interpreter"
 ---
 
-# python -- which interpreter answers, and with what packages
+# python -- how the dotfiles manage Python
+
+In scope:
+
+- the interpreters on a host, and which one each caller reaches
+- the dotfiles' own Python code: `~/bin`'s scripts and `~/lib/pythonpath`
+- where that code's dependencies are declared and installed
+- the Python CLI tools the dotfiles install
+- editor integrations that run Python
+
+A project under `~` that has its own `pyproject.toml` manages its own
+Python. This record only promises that the project's choices never reach
+the bare names.
 
 The **bare names** are `python` and `python3`: what a shell, a `#!/usr/bin/env
-python3` shebang, or a `python -m` call reaches through PATH. Versioned names
-(`python3.12`) and absolute paths (`/usr/bin/python3`) are outside this
-record. The **home workspace** is the uv project at `~` (`~/pyproject.toml`,
-`~/uv.lock`) and its environment, `~/.venv`.
+python3` shebang, or a `python -m` call reaches through PATH. The **home
+workspace** is the uv project at `~` (`~/pyproject.toml`, `~/uv.lock`) and
+its environment, `~/.venv`.
 
-This record commits the dotfiles to one answer for the bare names, on five
-rungs: `mission`, `goals`, `requirements`, `architecture`, `components`.
+The record has five rungs: `mission`, `goals`, `requirements`,
+`architecture`, `components`.
 
 Origin: session `d1bf5615` (2026-11-29), entry
 `~/.claude/sessions.kb/buck-win10.kb/python-on-path.md`. The scripts and
