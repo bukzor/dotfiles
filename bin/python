@@ -1,24 +1,17 @@
 #!/bin/sh
-# python, python3 (a symlink here): the uv-managed CPython that uv's pins
-# select for $PWD -- a project's .python-version, else `uv python pin
-# --global`, else the latest installed -- installed on first use.
+# python, python3 (a symlink here): the home workspace's interpreter, as if
+# every caller -- ~/bin's `env python3` tools included -- were a member of
+# ~/pyproject.toml and ran in ~/.venv.
 #
-# Resolves on every call (about 9ms), so it follows the directory you're in.
-# Virtualenvs are not consulted (--system); activate or `uv run` for those.
+# `uv run --project ~` keeps $PWD but takes everything else from ~: its pins
+# (never the current project's), its dependencies, its venv. uv does the
+# necessaries lazily: installs the interpreter, creates or re-syncs ~/.venv
+# from uv.lock (--frozen: never rewrites the lock). About 11ms per call.
 # --managed-python keeps uv off PATH, where it would find and run this
-# wrapper while resolving.
+# wrapper while choosing an interpreter.
 #
 # No prompt, unlike bin/brew: python's stdin may be the program it runs.
 set -eu
 
-find_python() {
-  uv python find --system --managed-python 2>/dev/null
-}
-
 command -v uv >/dev/null || brew install uv >&2
-if ! py=$(find_python); then
-  echo "${0##*/}: no uv-managed python for $PWD; installing it" >&2
-  uv python install --managed-python >&2
-  py=$(find_python)
-fi
-exec "$py" "$@"
+exec uv run --quiet --project ~ --frozen --managed-python python "$@"
