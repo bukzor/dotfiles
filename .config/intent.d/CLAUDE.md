@@ -1,0 +1,18 @@
+# intent.d -- the environment, organized by intent
+
+> [!DRAFT] agent-authored 2026-11-29, vetoable.
+
+Each directory is an intent (one behavior); each file in it is a leg, named
+for the context that consumes it, from a closed list. Design:
+`~/docs/dev/design.kb/intent-d.md` (the list: `intent-d.kb/architecture.kb/leg-vocabulary.md`).
+
+Live legs, and what applies them:
+
+- `windows.reg` -- `~/bin/wsl-only/windows-reg-apply` imports every one.
+  A leg deletes the subtrees it owns before recreating them; check
+  file-association changes with `~/lib/wsl-only/open-with-handlers.ps1`.
+
+> [!TODO] Shell, tmux, and nvim legs (`env.sh`, `bashrc`, `zshrc`, ...) are
+> not loaded yet: nothing reads them until the loader lands
+> (`~/.claude/todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md`, M1).
+> Until then, shell config stays in `~/.config/sh/`.

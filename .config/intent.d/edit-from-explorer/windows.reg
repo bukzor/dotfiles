@@ -25,7 +25,7 @@ Windows Registry Editor Version 5.00
 "FriendlyAppName"="Neovim (WSL)"
 
 [HKEY_CURRENT_USER\Software\Classes\WSL.nvim\shell\open\command]
-@="wt.exe wsl.exe --cd ~ --exec bin/wsl-only/edit-windows-path \"%1\""
+@="wt.exe wsl.exe --cd ~ --exec lib/wsl-only/edit-windows-path \"%1\""
 
 [HKEY_CURRENT_USER\Software\Classes\*\OpenWithProgids]
 "WSL.nvim"=""
