@@ -16,7 +16,7 @@ cost-benefit-sweh:
 
 # Migrate ~/.config/sh to intent.d
 
-**Priority:** after the design rulings (`docs/dev/design.kb/intent-d.kb/`: `PATH_OWNER`, `BREW_READ`, `TREE_NAME`)
+**Priority:** after the design rulings (`docs/dev/design.kb/intent-d.kb/`: `PATH_OWNER`, `BREW_READ`)
 **Complexity:** medium -- mechanical moves, but every leg must stay idempotent and every shell must still start clean
 **Context:** design `~/docs/dev/design.kb/intent-d.md`; basis `~/docs/dev/sh-config-loading.claims.md`; session `~/.claude/sessions.kb/penguin.kb/migrate-config-sh-to-intent-d.md`
 
@@ -54,12 +54,12 @@ Milestones in order; each leaves every shell starting clean
 
 ## Open Questions
 
-Ruled in the design ledger, not here: `PATH_OWNER`, `BREW_READ`,
-`TREE_NAME` (`grep -rlE '^standing: open' ~/docs/dev/design.kb/`).
+Ruled in the design ledger, not here: `PATH_OWNER`, `BREW_READ`
+(`grep -rlE '^standing: open' ~/docs/dev/design.kb/`).
 
 ## Success Criteria
 
-- [ ] `ls ~/.config/sh/intent.d/` names every interactive behavior; no `*.d` sibling remains
+- [ ] `ls ~/.config/intent.d/` names every interactive behavior (TREE_HOME)
 - [ ] `ls intent.d/*/zshrc` vs `ls intent.d/*/bashrc` is the bash/zsh coverage diff
 - [ ] every shell starts with no stderr; `bind -X`/`bindkey` show the same bindings as before
 - [ ] `llm-claims-kb-graph ~/docs/dev/design.kb` shows no `todo: true` under components
