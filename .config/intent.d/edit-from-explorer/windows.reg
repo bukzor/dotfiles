@@ -1,6 +1,8 @@
 Windows Registry Editor Version 5.00
 
-; Explorer opens technical files in WSL nvim, in a Windows Terminal tab.
+; Explorer opens technical files in WSL nvim. Bare `wt.exe` (no -w) obeys
+; Terminal's windowingBehavior, as "Open in Terminal" does: by default, a
+; new window.
 ; Apply with ~/bin/wsl-only/windows-reg-apply.
 ;
 ; Three reaches, widest first:
@@ -23,7 +25,7 @@ Windows Registry Editor Version 5.00
 "FriendlyAppName"="Neovim (WSL)"
 
 [HKEY_CURRENT_USER\Software\Classes\WSL.nvim\shell\open\command]
-@="wt.exe -w 0 new-tab wsl.exe --cd ~ --exec bin/wsl-only/edit-windows-path \"%1\""
+@="wt.exe wsl.exe --cd ~ --exec bin/wsl-only/edit-windows-path \"%1\""
 
 [HKEY_CURRENT_USER\Software\Classes\*\OpenWithProgids]
 "WSL.nvim"=""
