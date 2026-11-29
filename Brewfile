@@ -43,6 +43,9 @@ brew 'rustup-init'
 # tier 4: brew 'openjdk'
 # tier 5: brew 'helm'
 
+# python CLI tools (uv tool); see docs/dev/design.kb/python.kb UV_TOOLS
+uv 'git-filter-repo'
+
 ## not 100% sure:
 #brew tldr
 #brew httpie

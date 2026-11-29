@@ -1,33 +1,30 @@
 ---
 label: UV_TOOLS
-standing: open
+standing: user
 why:
+  - ../goals.kb/lazy.md
   - ../goals.kb/home-member.md
-  - ../goals.kb/latest.md
+authority:
+  address: d1bf5615
+  words: "okay. i'm convinced. please continue."
+  about: the recommendation to declare uv tools in the Brewfile
 ---
 
-# Where do Python CLI tools from outside the home workspace live?
+# Python CLI tools are `uv tool` installs; the Brewfile declares the published ones
 
-Today `uv tool install` places them in `~/.local/share/uv/tools/` with their
-commands in `~/.local/bin`. Each has its own interpreter: bukzor-tools runs
-on 3.14.3 and git-filter-repo on 3.12.12. Nothing in the dotfiles records
-which tools a host should have; `.config/sh/rc.d/upstream-replies.sh` only
-mentions `uv tool install .` in a comment. uv itself has no manifest: no
-`uv tool sync`, and no installing from a file. The candidates:
+A tool published on PyPI or a git host is an `uv '<name>'` entry in
+`~/Brewfile` (today, `git-filter-repo`), so `brew bundle` installs it on
+every host. uv has no tool manifest of its own: no `uv tool sync`, and no
+installing from a file.
 
-- **`uv` entries in the Brewfile.** Homebrew Bundle supports
-  `uv "name", with: [...], source: "git+https://..."`. It rejects local
-  sources (paths, `file://`), so bukzor-tools needs a `git+https://`
-  `source:`. On a fresh install it sets `UV_PYTHON` to the newest Homebrew
-  Python, unconditionally (`Library/Homebrew/bundle/extensions/uv.rb`). On
-  a musl host that is a glibc build, so a tool whose wheels ship standalone
-  executables fails as LIBC describes, and tool interpreters fall outside
-  UV_OWNS. Pure-Python tools are unaffected.
-- **A tool list plus `uv tool install`.** uv keeps choosing the
-  interpreter; the dotfiles maintain the list.
-- **Each tool as a member or dependency of the home workspace.** The tools
-  come under HOME_MEMBER and LATEST, at the cost of one dependency
-  resolution shared by all of them.
+The owner's own tools under development are editable installs of their
+checkout, which a Brewfile cannot express: Homebrew Bundle rejects local
+sources and has no editable option. Today that means
+`uv tool install --editable ~/repo/github.com/bukzor/bukzor-tools`, which
+installs seven local packages editable as well. A `git+https` Brewfile
+entry would replace the live checkout with a GitHub snapshot.
 
-Recommendation: the Brewfile, since both of today's tools are pure Python.
-Settled by the owner's ruling.
+Homebrew Bundle sets `UV_PYTHON` to the newest Homebrew Python when it
+installs a tool (`Library/Homebrew/bundle/extensions/uv.rb`). That Python
+is a glibc build, so on a musl host the executables bundled in its wheels
+fail, as LIBC describes. Pure-Python tools are unaffected.
