@@ -71,7 +71,7 @@ one job: managing the node version. That choice no longer holds up:
   `2026-11-29-000-port-node-from-volta-to-mise.kb/`:
   - [x] Wave 1: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-001-node-ledger.md>
     -- the node design ledger, with the mise behavior it rests on checked
-  - [ ] Wave 2: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-002-repo-port.md>
+  - [x] Wave 2: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-002-repo-port.md>
     -- setup, mise config, env.d, references; a fresh-HOME bootstrap test
   - [ ] Wave 3: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-003-buck-win10-migration.md>
     -- buck-win10's live switch, and its `~/.volta` retired
