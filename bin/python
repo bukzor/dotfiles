@@ -1,25 +1,24 @@
 #!/bin/sh
-# python, python3 (a symlink here): uv's default CPython, installed on first use.
+# python, python3 (a symlink here): the uv-managed CPython that uv's pins
+# select for $PWD -- a project's .python-version, else `uv python pin
+# --global`, else the latest installed -- installed on first use.
 #
-# `uv python install --default` links python/python3 into uv's bin dir, which
-# sits behind ~/bin on PATH. When that link is missing or dangling (a fresh
-# host, or uv dropped the interpreter it pointed at), install uv's default
-# CPython, then hand off. Which version uv picks follows the usual pins
-# (.python-version, `uv python pin --global`); with none, it's the latest.
+# Resolves on every call (about 9ms), so it follows the directory you're in.
+# Virtualenvs are not consulted (--system); activate or `uv run` for those.
+# --managed-python keeps uv off PATH, where it would find and run this
+# wrapper while resolving.
 #
 # No prompt, unlike bin/brew: python's stdin may be the program it runs.
 set -eu
 
-name=${0##*/}
-target=${UV_PYTHON_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/$name
+find_python() {
+  uv python find --system --managed-python 2>/dev/null
+}
 
-if ! [ -x "$target" ]; then
-  echo "$name: no uv default python at $target; installing uv's latest" >&2
-  command -v uv >/dev/null || brew install uv >&2
-  uv python install --default >&2
+command -v uv >/dev/null || brew install uv >&2
+if ! py=$(find_python); then
+  echo "${0##*/}: no uv-managed python for $PWD; installing it" >&2
+  uv python install --managed-python >&2
+  py=$(find_python)
 fi
-if [ "$target" -ef "$0" ]; then
-  echo "$name: $target is this wrapper; uv's bin dir must not be ~/bin" >&2
-  exit 1
-fi
-exec "$target" "$@"
+exec "$py" "$@"
