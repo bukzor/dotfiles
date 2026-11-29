@@ -21,7 +21,17 @@ formal bases they rest on live beside this file as flat ledgers
 
 Subsystems:
 
-- `intent-d` -- how `~/.config/sh` is organized and loaded.
+- `intent-d` -- the environment's configuration as a tree of intents,
+  `~/.config/intent.d/`, applied by `~/bin/intent.d-apply`. Today the tree
+  holds Windows registry legs only.
+
+  > [!TODO] Shell, tmux, and nvim legs, and the loader that sources them.
+  > Until it lands, `~/.config/sh/` holds the shell configuration, loaded
+  > as before (`~/.claude/todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md`).
+
+  > [!TODO] The record's own mission, title, and stale-when still name the
+  > shell and `~/.config/sh`. Their wording waits on the owner's ruling
+  > (`design.kb/intent-d.kb/mission-scope.md`).
 - `python` -- how the dotfiles manage Python: interpreters, the bare names,
   the home workspace, and the tools the dotfiles install.
 
