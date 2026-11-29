@@ -25,6 +25,9 @@ brew 'jq'
 
 # unix quality of life
 brew 'neovim'
+brew 'tree-sitter-cli'      # nvim-treesitter (main) builds parsers with it
+brew 'go'                   # mason builds gopls, jsonnet_ls with it; conform's gofmt
+brew 'lua-language-server'  # nvim lua_ls, from PATH: mason has no musl build
 brew 'gh'
 brew 'zsh-completions'
 # tier 2: brew 'toilet'

@@ -57,9 +57,19 @@ local function on_filetype(args)
   pcall(vim.treesitter.start, args.buf)
 end
 
+-- On Alpine, nvim and tree-sitter come from Homebrew, linked against its
+-- glibc; a parser built by the system cc links musl, and neither can dlopen
+-- it. Brew's gcc (brew's clang can't either) builds parsers they load.
+local function use_brew_gcc_on_alpine()
+  if vim.env.CC or not vim.uv.fs_stat("/etc/alpine-release") then return end
+  local gcc = vim.fn.glob("/opt/homebrew/bin/gcc-[0-9]*", false, true)
+  if #gcc > 0 then vim.env.CC = gcc[#gcc] end
+end
+
 function M.init()
   -- prepend, to avoid https://github.com/nvim-treesitter/nvim-treesitter/issues/3092
   vim.opt.runtimepath:prepend(M.treesitter_dir)
+  use_brew_gcc_on_alpine()
 
   vim.api.nvim_create_augroup(M.augroup, { clear = true })
   -- nvim-treesitter fires User TSUpdate whenever it (re)loads its parser

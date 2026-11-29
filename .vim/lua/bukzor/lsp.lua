@@ -9,14 +9,12 @@ M.mason_install = {
   -- full list: https://github.com/neovim/nvim-lspconfig/blob/master/doc/server_configurations.md
   lspconfig = {
     "rust_analyzer", -- rust
-    "lua_ls",        -- lua
     "basedpyright",  -- python; see docs/dev/adr/2026-05-08-000-replace-pyright-with-basedpyright.md
     "jsonls",        -- json
     "jsonnet_ls",    -- jsonnet
     "tflint",        -- terraform
     "terraformls",   -- terraform-ls: terraform
     "vimls",         -- vim
-    "clangd",        -- c/c++
     "gopls",         -- golang
   },
   -- Formatters, driven by conform.nvim, installed via mason-tool-installer.
@@ -36,6 +34,13 @@ M.mason_install = {
     -- fish/zsh use the system shell binaries themselves (`-n` syntax check).
     -- glslc ships via brew `shaderc`, not mason.
   },
+}
+
+-- LSP servers from PATH (~/Brewfile), not mason: mason ships glibc-only
+-- builds of these, so it can't install them on musl hosts (Alpine).
+M.path_lsp = {
+  "lua_ls", -- lua: brew lua-language-server
+  "clangd", -- c/c++: brew llvm
 }
 
 -- Prettier-family filetypes: the project's own oxfmt if it has one (see
@@ -263,6 +268,7 @@ function M.setup_mason_lspconfig()
   -- node_modules/.bin -- so not a mason package. Replaces ts_ls, which needs
   -- the tsserver.js that TypeScript 7 no longer ships.
   vim.lsp.enable("tsc")
+  vim.lsp.enable(M.path_lsp)
 end
 
 function M.setup_mason_tool_installer()
