@@ -42,10 +42,13 @@ plan's Success Criteria for an Alpine host.
    edits: stage only your hunk. The session entry lives in a separate
    repo, the `~/.claude/sessions.kb` submodule: commit it there.
 
-Leave apk's `nodejs` package installed unless the ledger says otherwise.
+6. Once steps 2-4 pass, remove apk's `nodejs` and `npm`, as the ledger's
+   OTHER_NODES says. First confirm that no other apk package requires
+   them. If you can't get root without asking, leave them and report.
+   Then rerun the `type -a` check from step 2.
 
 **Scope (only these files):** `~/.volta` (moved), the live mise state
-`setup/node.sh` creates, `~/.claude/sessions.kb/buck-win10.kb/python-on-path.md`
+`setup/node.sh` creates, apk's `nodejs` and `npm`, `~/.claude/sessions.kb/buck-win10.kb/python-on-path.md`
 (its `~/.volta` item), `.claude/todo.md` (that one corepack item), this
 handoff file.
 

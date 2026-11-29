@@ -69,7 +69,7 @@ one job: managing the node version. That choice no longer holds up:
   (2026-11-11), one day behind nodejs.org's newest stable.
 - [ ] Port, as sub-agent units (`Skill(subagent-handoffs)`), handoffs in
   `2026-11-29-000-port-node-from-volta-to-mise.kb/`:
-  - [ ] Wave 1: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-001-node-ledger.md>
+  - [x] Wave 1: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-001-node-ledger.md>
     -- the node design ledger, with the mise behavior it rests on checked
   - [ ] Wave 2: <https:2026-11-29-000-port-node-from-volta-to-mise.kb/2026-11-29-002-repo-port.md>
     -- setup, mise config, env.d, references; a fresh-HOME bootstrap test
