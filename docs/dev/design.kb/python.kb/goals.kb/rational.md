@@ -1,5 +1,5 @@
 ---
-label: RATIONAL_PYTHON
+label: RATIONAL
 standing: user
 why:
   - ../../rational.md

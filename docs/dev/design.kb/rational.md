@@ -26,5 +26,4 @@ on any host, from their design records alone. Concretely:
 - **A dependency lives where it is declared.** What a piece of the dotfiles
   needs is declared beside it, not supplied by ambient state.
 
-Each subsystem's record says what this standard means for that subsystem. A
-claim that violates it is a design defect, however well it works today.
+A claim that violates it is a design defect, however well it works today.

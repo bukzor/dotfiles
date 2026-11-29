@@ -14,11 +14,8 @@ stale-when: "the dotfiles install, run, or rely on a Python interpreter, package
 
 # python -- how the dotfiles manage Python
 
-**Design principle: rational.** This record holds Python to the dotfiles'
-design standard, RATIONAL (`rational.md`): every Python behavior on every
-host follows from a decision recorded here, and from nothing else.
-RATIONAL_PYTHON (`python.kb/goals.kb/rational.md`) spells out what that
-means for Python. Every other claim answers to it.
+**Design principle: rational** (`rational.md`). Every Python behavior on
+every host follows from a decision recorded here, and from nothing else.
 
 In scope:
 

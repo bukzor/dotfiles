@@ -19,9 +19,8 @@ host, follows from a decision recorded here, and from nothing else:
 - nothing frozen that can change;
 - every dependency declared where it's used.
 
-The standard is RATIONAL (`design.kb/rational.md`). Each subsystem's record
-spells out what it means there (`RATIONAL_<SUBSYSTEM>`), and a claim that
-breaks it is a design defect.
+The standard is RATIONAL (`design.kb/rational.md`); a claim that breaks it
+is a design defect.
 
 One theory per designed subsystem, each a claim ledger
 (`Skill(llm-claims-kb)`, stratified per `Skill(llm-design-kb)`):
