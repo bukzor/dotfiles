@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: in-progress
 ---
 
 # Revisit the ADR that settles on volta for node
@@ -58,17 +58,18 @@ one job: managing the node version. That choice no longer holds up:
 
 ## Implementation Steps
 
-- [ ] Shortlist the candidates and check each one's musl story on buck-win10
+- [~] Shortlist the candidates and check each one's musl story on buck-win10
   itself, not from documentation alone:
-  - [ ] mise (upstream's recommendation)
+  - [x] mise (upstream's recommendation): works on buck-win10 (2026-11-29),
+    see "Trial findings" below
   - [ ] fnm
   - [ ] pnpm's own node management (`pnpm env`, or `devEngines.runtime` in
     pnpm 11+), which would make pnpm the single authority for both node and
     the global tools
   - [ ] nvm / n (fallbacks)
-- [ ] Find where musl node builds come from. unofficial-builds.nodejs.org is
-  the usual source, but check that it covers the versions you'd want
-  (bleeding edge and old).
+- [x] Find where musl node builds come from: unofficial-builds.nodejs.org
+  covers linux-x64-musl for every major from v8.16.0 (2019) through v26.13.1
+  (2026-11-11), one day behind nodejs.org's newest stable.
 - [ ] Record the decision as a claims ledger,
   `docs/dev/design.kb/node.md` plus `node.kb/`, shaped like `python.kb/`. ADRs
   are no longer written; claims.kb replaced them. The ledger states the
@@ -96,3 +97,31 @@ one job: managing the node version. That choice no longer holds up:
   `~/.claude/sessions.kb/buck-win10.kb/python-on-path.kb/2026-11-29-005-scan-gcompat.py`,
   can check a candidate's binaries and the nodes it installs before you
   commit to that candidate.
+
+## Trial findings: mise on buck-win10 (2026-11-29)
+
+The trial's state is in `~/trash/2026-11-29-mise-trial/`, kept apart from
+the real mise directories by the `MISE_*_DIR` variables.
+
+- Volta's README and pinned issue #2080 (2025-11-14) say the maintainers
+  recommend mise, which most of them now use.
+- mise v2026.11.15's static musl binary, with `MISE_NODE_COMPILE=false`,
+  installed node 26.13.1 and 18.20.8 in 5.5s. Both are linked against
+  `/lib/ld-musl-x86_64.so.1`, and both ran `fs.openSync` and a DNS lookup
+  (the `fcntl64` and `__res_init` paths that failed under gcompat).
+- brew's mise bottle (2026.11.14) is a glibc build that runs on brew's own
+  `ld.so`. It still detected the host's musl libc and installed
+  `node-v22.23.5-linux-x64-musl`, so the chain brew → mise → node holds on
+  musl hosts, like brew → uv and brew → rustup.
+- `mise install node@X` installs without activating anything. That covers
+  what `volta fetch` was used for. mise's own warning says so: "installed
+  but not activated".
+- Caveats:
+  - Until mise 2027.8.0, mise compiles node from source on Alpine by
+    default (`all_compile=true`). The config has to set `node.compile =
+    false`.
+  - unofficial-builds publishes no signature, so mise checks only the
+    SHASUMS from that same host.
+  - mise manages many languages, so it has to be kept from answering for
+    python, which uv owns (ONE_OWNER). Check how its shims and idiomatic
+    version files behave before choosing between shims and `mise activate`.
