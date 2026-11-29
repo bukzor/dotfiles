@@ -109,6 +109,10 @@ Behavior depends on the repo's `git-caution` level.
 
 Reflog makes all local operations recoverable.
 
+> [!@bukzor] 2026-11-29: "please cost that [a force-push] at zero,
+> especially for commits we made just now". At `personal`, a pushed commit
+> is as fixable as an unpushed one: repair it, `--force-with-lease`.
+
 Ordinary (non-force) `push` is not a caution-gated action at `solo`/`personal`:
 push freely, don't ask. Only the force variants consult the table.
 
