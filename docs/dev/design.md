@@ -16,7 +16,11 @@ One theory per designed subsystem, each a claim ledger
 formal bases they rest on live beside this file as flat ledgers
 (`*.claims.md`); a design record cites those, and restates nothing.
 
-Subsystems: `intent-d` -- how `~/.config/sh` is organized and loaded.
+Subsystems:
+
+- `intent-d` -- how `~/.config/sh` is organized and loaded.
+- `python` -- which interpreter the bare names `python`/`python3` reach, and
+  with what packages.
 
 ## Scans
 

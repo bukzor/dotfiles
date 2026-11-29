@@ -69,8 +69,13 @@ one job: managing the node version. That choice no longer holds up:
 - [ ] Find where musl node builds come from. unofficial-builds.nodejs.org is
   the usual source, but check that it covers the versions you'd want
   (bleeding edge and old).
-- [ ] Write the superseding ADR: the choice, the musl mechanism, and what
-  replaces `volta which node` and `volta fetch`.
+- [ ] Record the decision as a claims ledger,
+  `docs/dev/design.kb/node.md` plus `node.kb/`, shaped like `python.kb/`. ADRs
+  are no longer written; claims.kb replaced them. The ledger states the
+  choice, the musl mechanism, and what replaces `volta which node` and
+  `volta fetch`. It also converts the live commitments of ADRs 2026-02-13-000,
+  2026-08-27-000 and 2026-09-10-000 into claims, with volta's role as a
+  struck claim.
 - [ ] Migrate: update `setup/`, the `env.d` files and `bin/corepack`. Remove
   `~/.volta` on each host.
 
