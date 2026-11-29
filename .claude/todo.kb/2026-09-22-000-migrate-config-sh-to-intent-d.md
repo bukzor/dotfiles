@@ -16,7 +16,7 @@ cost-benefit-sweh:
 
 # Migrate ~/.config/sh to intent.d
 
-**Priority:** after the design rulings (`docs/dev/design.kb/intent-d.kb/`: `PATH_OWNER`, `BREW_READ`)
+**Priority:** after the design rulings (`docs/dev/design.kb/intent-d.kb/`: `PATH_OWNER`, `BREW_READ`, `ROOT_HOME`)
 **Complexity:** medium -- mechanical moves, but every leg must stay idempotent and every shell must still start clean
 **Context:** design `~/docs/dev/design.kb/intent-d.md`; basis `~/docs/dev/sh-config-loading.claims.md`; session `~/.claude/sessions.kb/penguin.kb/migrate-config-sh-to-intent-d.md`
 
@@ -54,8 +54,8 @@ Milestones in order; each leaves every shell starting clean
 
 ## Open Questions
 
-Ruled in the design ledger, not here: `PATH_OWNER`, `BREW_READ`
-(`grep -rlE '^standing: open' ~/docs/dev/design.kb/`).
+Ruled in the design ledger, not here: `PATH_OWNER`, `BREW_READ`,
+`ROOT_HOME` (`grep -rlE '^standing: open' ~/docs/dev/design.kb/`).
 
 ## Success Criteria
 
