@@ -157,6 +157,12 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
         background row above it: compare a `reverse,fg=brightred` session
         with a `bg=brightred` one. If they match, drop the reverse `ROWS`,
         which leaves about 13 distinct cells instead of 27.
+- [ ] Retire the dead `~/bin/alternatives/`: off PATH since d67dbce
+      (2025-09-30), so nothing there takes effect; its tracked `vim` runs
+      `lazyvim`, which has no config. `vim` is nvim again via the
+      `~/bin/vim` symlink (restored 2026-11-29). Also fix
+      `~/.local/share/alternatives/README.md`, which lists `vi/`, `gzip/`,
+      `npm/` packages that don't exist (only `cc-toolchain/` does).
 
 ## Later
 
