@@ -10,3 +10,8 @@ fi
 
 find "$HOME/.config/intent.d" -name windows.reg -print0 |
   xargs -0rt -n1 bash -ec 'reg.exe import "$(wslpath -w "$1")"' -
+
+# SHCNE_ASSOCCHANGED: without it, Explorer keeps serving cached associations
+powershell.exe -NoProfile -Command '
+  Add-Type -Namespace Win32 -Name Shell -MemberDefinition "[DllImport(`"shell32.dll`")] public static extern void SHChangeNotify(int e, int f, IntPtr a, IntPtr b);"
+  [Win32.Shell]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)'

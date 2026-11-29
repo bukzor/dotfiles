@@ -3,9 +3,13 @@ Windows Registry Editor Version 5.00
 ; Explorer opens technical files in WSL nvim, in a Windows Terminal tab.
 ; Apply with ~/bin/wsl-only/windows-reg-apply.
 ;
-; Per extension: WSL.nvim becomes the class default and joins "Open with";
-; deleting UserChoice drops any app picked earlier, so the class default
-; wins. (UserChoice is hash-guarded against writes, not against deletion.)
+; Three reaches, widest first:
+;   *        -- every file: listed in "Open with > Choose another app"
+;   offer    -- also recommended in the "Open with" submenu
+;   default  -- also the double-click action. Deleting UserChoice drops any
+;               app picked earlier, so the class default wins. (UserChoice
+;               is hash-guarded against writes, not against deletion.)
+; Windows takes the extension from the last dot: .tmux.conf is .conf.
 
 [-HKEY_CURRENT_USER\Software\Classes\WSL.nvim]
 
@@ -20,6 +24,35 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CURRENT_USER\Software\Classes\WSL.nvim\shell\open\command]
 @="wt.exe -w 0 new-tab wsl.exe --cd ~ --exec bin/wsl-only/edit-windows-path \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\*\OpenWithProgids]
+"WSL.nvim"=""
+
+; default: WSL.nvim is the class default, and any earlier pick is dropped
+
+[HKEY_CURRENT_USER\Software\Classes\.actrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.actrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.actrc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.bash_logout]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.bash_logout\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.bash_logout\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.bash_profile]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.bash_profile\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.bash_profile\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.bashrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.bashrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.bashrc\UserChoice]
 
 [HKEY_CURRENT_USER\Software\Classes\.cfg]
 @="WSL.nvim"
@@ -39,11 +72,77 @@ Windows Registry Editor Version 5.00
 "WSL.nvim"=""
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.css\UserChoice]
 
+[HKEY_CURRENT_USER\Software\Classes\.editorconfig]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.editorconfig\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.editorconfig\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.env]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.env\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.env\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.envrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.envrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.envrc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.gitattributes]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.gitattributes\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.gitattributes\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.gitconfig]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.gitconfig\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.gitconfig\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.gitignore]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.gitignore\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.gitignore\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.gitmodules]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.gitmodules\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.gitmodules\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.hgignore_global]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.hgignore_global\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.hgignore_global\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.hgrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.hgrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.hgrc\UserChoice]
+
 [HKEY_CURRENT_USER\Software\Classes\.ini]
 @="WSL.nvim"
 [HKEY_CURRENT_USER\Software\Classes\.ini\OpenWithProgids]
 "WSL.nvim"=""
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.ini\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.inputrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.inputrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.inputrc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.jq]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.jq\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.jq\UserChoice]
 
 [HKEY_CURRENT_USER\Software\Classes\.json]
 @="WSL.nvim"
@@ -51,11 +150,65 @@ Windows Registry Editor Version 5.00
 "WSL.nvim"=""
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.json\UserChoice]
 
+[HKEY_CURRENT_USER\Software\Classes\.json5]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.json5\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.json5\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.lua]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.lua\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.lua\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.npmrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.npmrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.npmrc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.profile]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.profile\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.profile\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.sqliterc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.sqliterc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.sqliterc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.terraformrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.terraformrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.terraformrc\UserChoice]
+
 [HKEY_CURRENT_USER\Software\Classes\.toml]
 @="WSL.nvim"
 [HKEY_CURRENT_USER\Software\Classes\.toml\OpenWithProgids]
 "WSL.nvim"=""
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.toml\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.vim]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.vim\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.vim\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.vimrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.vimrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.vimrc\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.wslconfig]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.wslconfig\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.wslconfig\UserChoice]
 
 [HKEY_CURRENT_USER\Software\Classes\.xml]
 @="WSL.nvim"
@@ -74,3 +227,48 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\Software\Classes\.yml\OpenWithProgids]
 "WSL.nvim"=""
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.yml\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.zshenv]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.zshenv\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.zshenv\UserChoice]
+
+[HKEY_CURRENT_USER\Software\Classes\.zshrc]
+@="WSL.nvim"
+[HKEY_CURRENT_USER\Software\Classes\.zshrc\OpenWithProgids]
+"WSL.nvim"=""
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.zshrc\UserChoice]
+
+; offer: recommended under "Open with"; double-click keeps its own action
+
+[HKEY_CURRENT_USER\Software\Classes\.bat\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.cmd\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.htm\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.html\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.log\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.md\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.ps1\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.py\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.sh\OpenWithProgids]
+"WSL.nvim"=""
+
+[HKEY_CURRENT_USER\Software\Classes\.txt\OpenWithProgids]
+"WSL.nvim"=""
+
