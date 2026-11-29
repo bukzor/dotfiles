@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - ./2026-11-29-002-repo-port.md
 required-reading:
@@ -54,8 +54,35 @@ handoff file.
 
 ## Steps
 
+- [x] 1. `sh -lc ~/setup/node.sh`: exit 0 (log `~/trash/003-node-sh.log`)
+- [x] 2. `type -a`: node/npm/npx are mise shims, pnpm/corepack in
+  `prefix/pnpm/bin`. node 26.13.1; `mise install node@20` -> 20.20.2 musl
+  runs, default stays 26.13.1 (also from `/`). gcompat scan of
+  `~/.local/share/mise/installs`: 2 ELF, 0 glibc, 0 BROKEN
+- [x] 3. `env -i HOME=$HOME sh -lc`: node v26.13.1, pnpm 12.23.0, corepack
+  0.36.0; `pnpm-upgrade-g` smoke test "ok" (twice)
+- [x] 4. consumers (below)
+- [x] 5. `~/.volta` -> `~/trash/volta-2026-11-29`; records updated
+- [x] 6. `sudo -n apk del npm nodejs` (passwordless sudo; `apk info -r`:
+  only npm required nodejs); `type -a` rerun clean
+
 ## Decisions
+
+- Left `mise install node@20` in place (old LTS side-by-side proof).
+- Session entry: marked the ADR-revisit item `[x]` and dropped `~/.volta`
+  from the leftovers item, rather than deleting prose.
 
 ## Open Questions
 
+- `claude` is `~/.local/bin/claude` (native musl build), not a pnpm global.
+
 ## Final report
+
+All six steps pass. Consumers: prettierd, vim-language-server and
+vscode-json-language-server (`#!/usr/bin/env node`) now reach mise's node
+(prettierd runs); basedpyright runs on its own musllinux `nodejs_wheel`,
+not PATH node. No tracked file names `/usr/bin/node`, and `/usr/bin/node`
+no longer exists, so no consumer reaches apk's. apk also purged its
+deps (icu, simdutf, ada, ...). Records: `.claude/todo.md` corepack item
+closed (premise gone; stubs are plain files naming `node`); session entry
+in the `~/.claude/sessions.kb` submodule.

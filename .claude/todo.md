@@ -109,11 +109,12 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       Awaiting a ruling, not a refactor: autonomous desktop notifications
       from a nightly cron job is a noise-level judgment call, found
       2026-09-17 while extending the user-attention ledger to cover `alert`.
-- [ ] corepack's `pnpm`/`pnpx` shims are symlinks into
-      `~/.volta/tools/image/node/<version>/`, so a `volta install node` strands
-      them and only `cron-health_check.sh` would notice, a day later. Consider
-      re-running `corepack enable pnpm --install-directory ~/prefix/pnpm/bin`
-      from `bin/pnpm-upgrade-g` when the shim is broken.
+- [x] corepack's `pnpm`/`pnpx` shims were symlinks into
+      `~/.volta/tools/image/node/<version>/`, so a `volta install node` would
+      strand them. Moot since 2026-11-29: volta is gone, and `pnpm`/`pnpx` are
+      the stubs of the self-hosted corepack in `~/prefix/pnpm/bin`, plain files
+      that name `node` through PATH (mise's shims), so no node upgrade strands
+      them.
 - [x] `pnpm-upgrade-g` had failed every night since 2026-09-07 (root cause:
       pnpm 12's native binary vs. corepack 0.34.0's hardcoded `bin/pnpm.cjs`
       assumption, upstream nodejs/corepack#775/#873, pnpm/pnpm#13018, plus a
