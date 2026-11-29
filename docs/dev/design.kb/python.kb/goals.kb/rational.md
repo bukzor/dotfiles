@@ -1,31 +1,28 @@
 ---
-label: RATIONAL
+label: RATIONAL_PYTHON
 standing: user
 why:
-  - ../mission.md
+  - ../../rational.md
 authority:
   address: d1bf5615
-  words: "is this setup rational? ... I like to see some core part of the doc emphasize our 'rational' standard as the design principle"
-  about: the standard every claim in this record is held to
+  words: "i think a RATIONAL at python scope, saying what 'rational' means in relation t python makse sense, in addition"
+  about: RATIONAL applied to Python
 ---
 
-# The design principle: every behavior follows from a recorded decision, and from nothing else
+# For Python, rational means:
 
-The setup is **rational** when you could predict any Python behavior on any
-host from this record alone. Concretely:
-
-- **One owner per name.** Each command name has one owner, so which program
-  answers it is never a question of PATH order.
-- **Only intended inputs.** What a name resolves to depends only on inputs
-  chosen on purpose: never the caller's directory, the order things were
-  installed in, or which formula happened to pull in a dependency.
-- **The configuration states the choice.** The fix for a wrong answer is the
-  configuration, never code that works around it.
-- **Nothing snapshots a choice that can change.** A value frozen at install
-  time goes stale; resolve it when it's used.
-- **A dependency lives where it is declared.** What the dotfiles' code needs
-  is in `~/pyproject.toml`, not in an environment variable or a stray
-  install.
-
-A claim here that violates this standard is a defect in the design, however
-well it works today.
+- **One owner per name.** `~/bin/python` owns `python`/`python3`, and
+  `~/bin/shim/pip` owns `pip`/`pip3`. No other interpreter answers a bare
+  name, whatever PATH holds.
+- **Only intended inputs.** The interpreter and its packages come from `~`'s
+  configuration alone: never the caller's project pin, never which Homebrew
+  formula pulled in a Python.
+- **The configuration states the choice.** The version is whatever uv reads
+  from `~`: no pin means the latest, `requires-python` is the floor, and a
+  global pin overrides within it. No wrapper code chooses a version.
+- **Nothing snapshots a choice that can change.** Each call resolves the
+  interpreter and syncs `~/.venv` afresh; no install-time link stands in for
+  the configuration.
+- **A dependency lives where it is declared.** What the dotfiles' Python code
+  needs is in `~/pyproject.toml`, and `~/lib/pythonpath` comes in through
+  the home project, not through a shell variable.

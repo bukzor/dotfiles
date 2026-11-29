@@ -8,7 +8,7 @@ why:
 
 # Should `bukzor.*` still reach Pythons outside the home workspace?
 
-Exporting `PYTHONPATH` violates RATIONAL's "a dependency lives where it is
+Exporting `PYTHONPATH` violates RATIONAL_PYTHON's "a dependency lives where it is
 declared" for every Python it reaches beyond `~/.venv`. Removing it, by
 deleting the line in `060-basics.sh`, scopes `bukzor.*` to the home
 workspace. That would break anything outside dotfiles that imports
