@@ -32,11 +32,15 @@ Key questions:
 - Are all unfinished work, inconsitencies, "loose ends" documented?
 - Is there anything you know that future claude would want or need, but not have?
 - Any cleanup we should do before we go, to reduce future claude/user confusion?
-- Judgment calls awaiting the owner's ruling (agent-standing content,
-  chosen defaults): swept explicitly? Finished work doesn't dangle, so
-  the loose-ends sweep misses it. The batch belongs in the
-  brief/register its ruling sitting reads
-  (`Skill(review-open-questions)`), not only in a devlog or breadcrumb.
+- Judgment calls you made (agent-standing content, chosen defaults):
+  marked where they stand? Finished work doesn't dangle, so the
+  loose-ends sweep misses it. The mark belongs in the register the
+  work already keeps, where a ruling sitting
+  (`Skill(review-open-questions)`) will find it -- not only in a devlog
+  or breadcrumb.
+
+  > [!DRAFT] 2026-12-02, 8a5881f3, vetoable: the bullet's wording,
+  > after the 2026-12-02 ruling "agent claims are not user todos".
 
   > [!@bukzor] 2026-11-29: "agent-authority claims are tentative, not a
   > todo list". Sweeping them means marking them (`[!DRAFT]`, agent

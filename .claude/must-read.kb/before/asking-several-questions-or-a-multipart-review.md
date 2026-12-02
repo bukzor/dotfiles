@@ -16,7 +16,7 @@ Factor the items into three kinds:
   quote) and invite veto -- silence is consent.
 - **Stipulations** -- value choices, scope, one-way doors. The only
   real asks. Present few, each with what would make the user agree or
-  disagree. A batch of accumulated opens wants the full sweep:
+  disagree. A batch of accumulated unruled items wants the full sweep:
   `Skill(review-open-questions)`.
 
 ## The ask has a price
@@ -28,7 +28,7 @@ on the answer. Before asking, be able to say what the ruling would
 change and what it costs to wait, and what the user has said this
 sitting about their capacity. When the ask does not pay: act under
 your own authority and file the decision as agent-standing with the
-veto open, or park it as a todo the user can take up at will. Work
+veto invited, or park it as a todo the user can take up at will. Work
 left blocked on the user when it need not be is the mistake.
 
 > [!@bukzor] 2026-11-18, sensatim: "file claims under your own authority
