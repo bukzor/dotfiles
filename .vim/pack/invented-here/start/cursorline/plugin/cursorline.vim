@@ -5,23 +5,17 @@ silent! set diffopt+=followwrap
 set cursorlineopt=number,screenline
 
 
-function! CursorLineEnter() abort
-  setlocal cursorline cursorcolumn
-endfunction
-
-function! CursorLineLeave() abort
-  if &cursorbind
-    setlocal cursorline nocursorcolumn
-  else
-    setlocal nocursorline nocursorcolumn
-  endif
-endfunction
-
+" The active window gets a cursorline always, and a cursorcolumn only while
+" the cursor rests: a moving column changes every screen line on every
+" keystroke, which multiplies what the terminal must redraw
+" (testing.kb/keystroke-redraw-cost.md).
 augroup cursorline_stuff
   autocmd!
 
-  au User DiffModeEnter,DiffModeExit call CursorLineEnter()
-  au WinEnter * call CursorLineEnter()
-  au WinLeave * call CursorLineLeave()
-augroup END
+  au VimEnter,WinEnter * setlocal cursorline
+  au User DiffModeEnter,DiffModeExit setlocal cursorline
+  au WinLeave * setlocal nocursorcolumn | if !&cursorbind | setlocal nocursorline | endif
 
+  au CursorHold,CursorHoldI * setlocal cursorcolumn
+  au CursorMoved,CursorMovedI * if &l:cursorcolumn | setlocal nocursorcolumn | endif
+augroup END
