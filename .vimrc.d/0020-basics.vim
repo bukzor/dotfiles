@@ -24,3 +24,7 @@ set formatoptions-=t  " never auto-wrap text at 'textwidth'
 " persist undo history between sessions, per-file
 " (nvim keeps it under stdpath('state'); vim's default undodir=. would litter)
 if has('nvim') | set undofile | endif
+
+" inside tmux, synchronized output makes tmux repaint each changed line in
+" full -- every line, for a scroll; see ~/.vim/testing.kb/keystroke-redraw-cost.md
+if has('nvim') && !empty($TMUX) | set notermsync | endif
