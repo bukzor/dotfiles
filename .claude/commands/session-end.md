@@ -59,6 +59,15 @@ Key questions:
 
   > [!@bukzor] ruled 2026-11-18: session-end includes appropriate
   > handoff cleanup. The gate wording is the agent's.
+- If other sessions are live on this work (`Skill(llm-collab)`): who is
+  counting on this session -- a coordinator that briefed or licensed it,
+  a peer waiting on its output? Each gets one hand-off pointer, sent
+  last, after the push: what is done, what is theirs now, and the commit
+  that holds it. Nobody waiting means no message.
+
+  > [!@bukzor] 2026-12-07, sensatim: session-end tells whoever counts on
+  > the session that it has stopped. The wording is the agent's,
+  > approved as proposed.
 
 Steps:
 
