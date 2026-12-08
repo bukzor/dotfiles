@@ -151,9 +151,9 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [ ] tmux session colors (`bin/tmux-color-auto`, 2026-11-25): checks left
       open. `~/.config/tmux-color-auto.tsv` holds penguin's current grid
       picks ([!@bukzor] 2026-11-25); `--seed TEXT` re-rolls one session.
-  - [ ] In Windows Terminal, look at the grid (`colortest`, the
-        bar-filling rows) and add any unreadable cells to `VETOED`. The
-        current vetoes are hterm's.
+  - [ ] In Windows Terminal, look at the grid (`tmux-color-auto --grid`)
+        and add any unreadable cells to `VETOED`. The current vetoes are
+        hterm's, re-reviewed on penguin 2026-12-08.
   - [ ] Check whether hterm draws a reverse row the same as the
         background row above it: compare a `reverse,fg=brightred` session
         with a `bg=brightred` one. If they match, drop the reverse `ROWS`,

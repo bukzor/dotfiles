@@ -6,6 +6,7 @@ usage:
   tmux-color-auto --if-uncolored [SESSION]  same, unless it has a color of its own
   tmux-color-auto --save [SESSION]          make SESSION's current color its sticky one
   tmux-color-auto --seed TEXT [SESSION]     re-roll SESSION's color with TEXT; save it
+  tmux-color-auto --grid                    draw the grid, naming vetoed and saved cells
 
 A session gets its saved color, from $XDG_CONFIG_HOME/tmux-color-auto.tsv
 (default ~/.config), which the dotfiles repo carries across hosts. Lacking
@@ -31,9 +32,8 @@ ROWS = (
     "fg=default,bg=bright{}",
     "reverse,fg=bright{},bg=default",
 )
-# (row, column) cells that leave the bar black, or were seen unreadable in
-# hterm's dark theme.
-VETOED = frozenset({(0, 0), (1, 0), (2, 2), (2, 3), (3, 7)})
+# (row, column) cells seen unreadable in hterm's dark theme.
+VETOED = frozenset({(2, 2), (2, 3), (2, 6), (2, 7), (3, 7)})
 HEADER = ("session", "status-style")
 
 
@@ -73,6 +73,45 @@ def pick_style(name: str, saved: Mapping[str, str], seed: str = "") -> str:
     return next((style for style in styles if style not in claimed), styles[0])
 
 
+def sgr(style: str) -> str:
+    """The ANSI escape that draws style, in the grid's terms, as tmux would."""
+    codes: list[int] = []
+    for term in style.split(","):
+        key, _, color = term.partition("=")
+        if term == "reverse":
+            codes.append(7)
+        elif key in ("fg", "bg") and color == "default":
+            pass
+        elif key in ("fg", "bg"):
+            bright = color.startswith("bright")
+            index = COLUMNS.index(color.removeprefix("bright"))
+            codes.append((30 if key == "fg" else 40) + 60 * bright + index)
+        else:
+            raise AssertionError(term)
+    return f"\033[{';'.join(map(str, codes))}m"
+
+
+def render_grid(saved: Mapping[str, str]) -> str:
+    """The grid as rows of colored cells, each labeled "row,col", then the
+    session saved to it, else "veto" if vetoed."""
+    owner = {style: name for name, style in saved.items()}
+    labels = {
+        (r, c): f"{r},{c} "
+        + (owner.get(row.format(column)) or ("veto" if (r, c) in VETOED else ""))
+        for r, row in enumerate(ROWS)
+        for c, column in enumerate(COLUMNS)
+    }
+    width = max(len(label) for label in labels.values()) + 2
+    lines = [" " * 4 + "".join(c.center(width + 1) for c in COLUMNS)]
+    for r, row in enumerate(ROWS):
+        cells = [
+            f"{sgr(row.format(column))}{labels[r, c].strip().center(width)}\033[m"
+            for c, column in enumerate(COLUMNS)
+        ]
+        lines += ["", f"{r:>3} " + " ".join(cells) + f"  {row}"]
+    return "\n".join(lines) + "\n"
+
+
 def proc_tmux(*args: str) -> str:
     result = subprocess.run(
         ("tmux", *args), check=True, stdout=subprocess.PIPE, text=True
@@ -99,18 +138,23 @@ def main(argv: list[str]) -> int:
     args = argv[1:] if mode else argv
     seed, args = (args[0], args[1:]) if mode == "--seed" and args else ("", args)
     if (
-        mode not in ("", "--if-uncolored", "--save", "--seed")
+        mode not in ("", "--if-uncolored", "--save", "--seed", "--grid")
         or len(args) > 1
         or (mode == "--seed" and not seed)
+        or (mode == "--grid" and args)
     ):
         print(__doc__, file=sys.stderr)
         return 2
 
-    target = ("-t", f"={args[0]}:") if args else ()
-    name = proc_tmux("display-message", "-p", *target, "#{session_name}")
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     path = config / "tmux-color-auto.tsv"
     saved = load_saved(path)
+    if mode == "--grid":
+        print(render_grid(saved), end="")
+        return 0
+
+    target = ("-t", f"={args[0]}:") if args else ()
+    name = proc_tmux("display-message", "-p", *target, "#{session_name}")
     own = proc_tmux("show-options", "-t", f"={name}:", "-v", "status-style")
 
     if mode == "--save" and own:

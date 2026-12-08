@@ -4,4 +4,5 @@ infra	reverse,fg=brightblue,bg=default
 meta	fg=default,bg=white
 mitmproxy	reverse,fg=white,bg=default
 shadertoy	reverse,fg=brightcyan,bg=default
+tea	reverse,fg=green,bg=default
 vim	reverse,fg=brightred,bg=default
