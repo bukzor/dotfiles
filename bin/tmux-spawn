@@ -1,0 +1,41 @@
+#!/bin/bash
+# tmux-spawn [-t SESSION] -n NAME [-c DIR] -- COMMAND [ARGS...]
+# Open a detached window on the default shell and type COMMAND into it, so
+# ctrl-z leaves a shell instead of a hung window. Prints the window target.
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo >&2 "ERROR($error)"
+  exit "$error"
+}
+trap onerror ERR
+
+usage() {
+  echo >&2 'usage: tmux-spawn [-t SESSION] -n NAME [-c DIR] -- COMMAND [ARGS...]'
+  exit 2
+}
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+session="" name="" dir="$PWD"
+while getopts t:n:c: opt; do
+  case $opt in
+    t) session=$OPTARG ;;
+    n) name=$OPTARG ;;
+    c) dir=$OPTARG ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+[[ -n $name && $# -gt 0 ]] || usage
+[[ -n $session ]] || session=$(tmux display -p '#S')
+
+target=$(tmux new-window -d -P -F '#{session_name}:#{window_id}' -t "$session:" -n "$name" -c "$dir")
+tmux send-keys -t "$target" -l -- "$(printf '%q ' "$@")"
+tmux send-keys -t "$target" Enter
+echo "$target"
