@@ -87,8 +87,8 @@ no agent needs to know.
 
 ## Open Questions
 
-The open claims of `~/.claude/docs/dev/claims.kb/model-policy/`:
-`grep -rl 'standing: open' ~/.claude/docs/dev/claims.kb/model-policy/`.
+The open claims of the design ledger:
+`grep -rl 'standing: open' ~/repo/github.com/bukzor/bukzor-agent-skills/claude-code-model-policy/docs/dev/claims.kb/`.
 
 ## Notes
 
@@ -97,17 +97,19 @@ results, and anything open.
 
 ## Record
 
-The design, the owner's rulings and the findings are the ledger theory
-`~/.claude/docs/dev/claims.kb/model-policy.md` and its claims. The design
-replaced the brief's PreToolUse hook with one mod hook, `turn.step`
-(`DESIGN`, `BRIEF_DRIFT`).
+The design, the owner's rulings and the findings are the ledger
+`~/repo/github.com/bukzor/bukzor-agent-skills/claude-code-model-policy/docs/dev/claims.md` and its claims. The design replaced the brief's PreToolUse
+hook with one mod hook, `turn.step` (`DESIGN`, `BRIEF_DRIFT`). The system is
+named `claude-code-model-policy`, its CLI included, and is a plugin of
+`bukzor-agent-skills` (`POLICY_PLUGIN_HOME`), outside this brief's
+Boundaries by the owner's rulings.
 
 ### Steps
 
 - [x] Read the existing Bash hook, `claude-usage-rate`, and `tmux-spawn`.
 - [x] Design with the owner, serialized to the ledger.
 - [x] Probes: `TURN_STEP`, `INHERITED_ID`, `PROC_ENV`, `GUARD`, `ASK_IN_STEP`,
-      `FORKS_MOOT`, all certified by the scripts in
-      `~/.claude/docs/dev/claims.kb/model-policy.d/`.
+      `FORKS_MOOT`, all certified by the scripts in `~/repo/github.com/bukzor/bukzor-agent-skills/claude-code-model-policy/docs/dev/probes/`.
+- [x] Where the plugin lives, and its name (`POLICY_PLUGIN_HOME`).
 - [ ] Policy, CLI, and automatic mode, with tests of the decisions.
 - [ ] The mod, and `tmux-spawn` (`TMUX_THREAD`).
