@@ -106,6 +106,8 @@ replaced the brief's PreToolUse hook with one mod hook, `turn.step`
 
 - [x] Read the existing Bash hook, `claude-usage-rate`, and `tmux-spawn`.
 - [x] Design with the owner, serialized to the ledger.
-- [ ] Probes: `TURN_STEP`, `INHERITED_ID`, `PROC_ENV`, `GUARD`, `ASK_IN_STEP`.
+- [x] Probes: `TURN_STEP`, `INHERITED_ID`, `PROC_ENV`, `GUARD`, `ASK_IN_STEP`,
+      `FORKS_MOOT`, all certified by the scripts in
+      `~/.claude/docs/dev/claims.kb/model-policy.d/`.
 - [ ] Policy, CLI, and automatic mode, with tests of the decisions.
 - [ ] The mod, and `tmux-spawn` (`TMUX_THREAD`).

@@ -57,8 +57,10 @@ Words this theory stipulates:
   or an accident, chose.
 
 The facts below are Claude Code 2.1.341's, read from its docs and probed on
-2026-12-10. The design rests on one open question, `TURN_STEP`; until a probe
-closes it, everything resting on it is priced accordingly.
+2026-12-10. Two scripts in `model-policy.d/` re-run the probes, each with a
+small mod rerouting sonnet to haiku: `probe-pathways.sh` (a tool call, a
+sub-agent, a fork, a SendMessage resume, the inherited session id) and
+`probe-ask.sh` (an interactive `$.ui.ask`, through `tmux-spawn`).
 
 The brief that started this work:
 `~/.claude/todo.kb/2026-12-10-000-One-central-policy-for-which-model-agent-started-Claude-runs-on.md`.

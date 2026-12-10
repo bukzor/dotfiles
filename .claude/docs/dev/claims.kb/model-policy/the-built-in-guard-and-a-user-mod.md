@@ -1,10 +1,11 @@
 ---
 label: GUARD
-standing: open
+standing: bare
+verify: model-policy.d/probe-pathways.sh
 ---
 
-# Does the built-in guard skip a user-installed mod's hooks here?
+# The built-in guard does not skip a user-loaded mod here
 
-Where the built-in guard loads (Team and Enterprise logins), hooks of a mod
-the user installed may be passed over. Whether this login loads it decides
-whether a user-installed mod can enforce anything. A probe closes it.
+On this login, the hooks of a mod loaded with `--plugin-dir` run, `turn.step`
+included. The docs class a mod the user installs with one loaded by
+`--plugin-dir`, so an installed mod's hooks run too.

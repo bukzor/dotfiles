@@ -1,10 +1,12 @@
 ---
 label: PROC_ENV
-standing: open
+standing: bare
+verify: model-policy.d/probe-pathways.sh
 ---
 
-# Can a mod read its process's startup environment?
+# A mod reads its process's environment with `$.env.get`
 
-The parent rule needs the variables the `claude` process started with. A mod
-has no Node APIs; `$.fs.read('/proc/self/environ')` or `$.process.run` reading
-the parent's `/proc` entry are the candidates. A probe closes it.
+`$.env.get` returns the `claude` process's own environment, which is
+the one it inherited at launch for the variables Claude Code sets only in its
+children (`CLAUDE_CODE_SESSION_ID`, `CLAUDE_CODE_CHILD_SESSION`). The name must
+be a string literal; `claude plugin validate` lists the names a mod reads.
