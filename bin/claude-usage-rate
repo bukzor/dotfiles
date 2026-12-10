@@ -51,6 +51,8 @@ class RateReport:
     @property
     def rate_change_needed(self) -> float:
         """% by which current_rate must change to land at exactly 100% by reset."""
+        if not self.current_rate:
+            return float("inf")  # nothing used yet, e.g. just after a reset
         return (self.avg_remaining_rate / self.current_rate - 1) * 100
 
 
