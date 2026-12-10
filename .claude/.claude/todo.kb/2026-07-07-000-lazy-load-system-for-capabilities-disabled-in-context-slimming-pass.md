@@ -114,9 +114,14 @@ granularity is the floor.
     absence.
 - [ ] Consider extending toolpatch to the rest of the deny list / fat
       always-on tools (Bash, Agent, ...) — measured wins pending appetite
-- [ ] Update `must-read.kb/before/lazy-loading/{skills,commands}.md` — they
-      describe a scheme that no longer matches reality (skills/commands ARE
-      auto-listed now; `skillOverrides` is the current mechanism)
+- [x] Retire `must-read.kb/before/lazy-loading/{skills,commands}.md` and
+      `skill-categories/` (2026-12-10): skills and commands are auto-listed,
+      and must-read triggers cover on-demand reading
+- [ ] Investigate how, and whether, to re-enable MCP servers: deferred tools
+      (ToolSearch) may have made per-server context cost negligible, which
+      would moot `must-read.kb/before/lazy-loading/mcp.md` and its per-project
+      `.mcp.json` dance. Measure with the `.usage` 2x2 method below before
+      deciding.
 
 ## Open Questions
 
@@ -124,8 +129,6 @@ granularity is the floor.
   (778 chars): enabling it pulls conditional agent/teammate prose in
   elsewhere (probably `system` or Agent's description) — a syspatch target
   if worth chasing.
-- TaskStop remains denied: a `persistent: true` Monitor cannot be cancelled
-  early. Un-deny (small schema) or avoid persistent monitors.
 - The settings-slim/`--settings` launcher design remains valid for capabilities
   the proxy can't restore (connectors); unbuilt — proxy solved the two that
   mattered.

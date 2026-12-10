@@ -7,6 +7,6 @@ triggers:
 
 Conventions — `git -C`/path scoping, the `git l` alias, index hygiene — are
 authoritative in the required reference. ALL git commands MUST include explicit
-path arguments; unqualified commands are blocked.
+path arguments.
 
 For commits, see `commit.md`.

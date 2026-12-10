@@ -66,8 +66,8 @@ one notification, so multiline output from one event groups naturally.
 Runs in the same shell environment as Bash. Exit ends the watch (exit code
 reported); timeout kills it (default 300s, max 30 min). There is no
 persistent mode: a session-length watch (PR monitoring, log tails) is re-armed
-at each expiry notice. NB: TaskStop is denied in user settings, so a watch
-runs to exit or timeout.
+at each expiry notice. Stop a watch with TaskStop once it has served its
+purpose.
 
 ## ws source
 
@@ -76,10 +76,3 @@ shell, no polling). Binary frames surface as placeholders; close ends the
 watch. Prefer this over `command: 'websocat ...'` unless frames need shell
 transformation. Same rate limiting as bash -- subscribe to a filtered feed
 where one exists.
-
-## Pushing notifications
-
-When an event lands that the user would want to act on now -- an error
-appeared, the status they were waiting on flipped -- send a
-PushNotification. Not every event is worth a push; only ones that change
-what the user would do next.

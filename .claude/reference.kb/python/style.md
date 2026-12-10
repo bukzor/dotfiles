@@ -1,6 +1,6 @@
 # Python Code Style Preferences
 
-**Target Version: Python 3.13**
+**Target Version: the latest stable Python (3.14 at time of writing)**
 
 ## Function Organization
 

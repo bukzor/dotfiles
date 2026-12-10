@@ -48,12 +48,11 @@
 - Need parent context? Fork. Fresh-spawn a cheaper model instead only when
   the sub-task is about as large as the session so far (half that, if two
   tiers cheaper). No parent context? Plain spawn.
-- Planning a fork? Fork before idling past the ttl (5 min).
 
 ## Appendix -- basis (maintenance only)
 
 Run cost ≈ model rate × effort rate. Cache rules derive from: a byte-identical
-prompt prefix on the same model+effort is ~90% off while warm (ttl: 5 min).
+prompt prefix on the same model+effort is ~90% off while warm (ttl: 1 h).
 
 ```yaml
 anthropic:

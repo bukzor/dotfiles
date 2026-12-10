@@ -11,7 +11,7 @@ git -C /path/to/project diff HEAD~1
 
 ### Path Scoping
 
-**MANDATORY:** ALL git commands MUST include explicit path arguments. Unqualified commands will be blocked.
+**MANDATORY:** ALL git commands MUST include explicit path arguments.
 
 Use `.` for current directory when operating on the whole repository:
 

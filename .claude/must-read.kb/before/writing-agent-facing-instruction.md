@@ -34,9 +34,3 @@ Most of it governs any agent-facing text, whatever the surface:
 Four entries are about skills specifically — naming, instance
 citation, operator composition, the description surface — and are
 skippable when the artifact is not a skill.
-
-## Extension mechanics
-
-Claude-Code-related skills are lazy loaded, from
-`~/.claude/skill-categories/claude-code/`. See also:
-`lazy-loading/skills.md`.

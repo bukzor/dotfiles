@@ -89,28 +89,17 @@ All tests above: no `+$ set +x` line, no `+$ pwd -P` line at the end.
 
 ### Why `bash <<'BASH'`
 
-Claude Code's Bash tool uses a JavaScript `shell-quote` library to parse
-commands into tokens, then reconstructs them. This library doesn't understand
-shell keywords like `{` `}` — it quotes them as literal strings (`'{' cmd '}'`).
-This only manifests when pipes are present, because simple commands bypass the
-reconstruction path.
+Claude Code runs a command by `eval`ing it in a shell that has sourced its
+snapshot, which defines functions that shadow real commands -- `grep`, for
+one, becomes Claude Code's embedded ugrep with `--ignore-files`, silently
+skipping gitignored files. A child `bash` inherits no functions, so the
+command sees the real tools, and its trace starts at one level (`+$`, not
+`++$`). Feeding it source on a quoted heredoc passes the command byte-exact,
+with no quoting layer to get wrong.
 
-Wrapping in `bash <<'BASH' ... BASH` means `shell-quote` only sees `bash` and a
-heredoc redirect — no pipes, braces, or special syntax to mangle. The inner bash
-receives raw shell source via stdin.
-
-See: https://github.com/anthropics/claude-code/issues/4711 (closed, `2>&1` fix)
-See: https://github.com/anthropics/claude-code/issues/32879 (open, `{ }` and heredoc marker fix)
-
-### When #32879 is fixed
-
-The heredoc wrapper becomes unnecessary — commands could be passed directly
-without `shell-quote` mangling braces or `$`. At that point:
-
-- Remove the `bash <<'MARKER' ... MARKER` wrapper
-- Inline the preamble and epilogue directly into the command
-- The UUID marker trick becomes unnecessary
-- Hyphenated heredoc markers should work again
+The heredoc also kept Claude Code's `shell-quote` parser from mangling `{ }`,
+`$` and heredoc markers next to a pipe
+(anthropics/claude-code#4711, #32879, both closed).
 
 ### Why the UUID in the heredoc marker
 
