@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: in-progress
 ---
 
 # One central policy for which model agent-started Claude runs on
@@ -87,7 +87,25 @@ no agent needs to know.
 
 ## Open Questions
 
+The open claims of `~/.claude/docs/dev/claims.kb/model-policy/`:
+`grep -rl 'standing: open' ~/.claude/docs/dev/claims.kb/model-policy/`.
+
 ## Notes
 
 Report in under 200 words: the paths, the settings snippet, the probes'
 results, and anything open.
+
+## Record
+
+The design, the owner's rulings and the findings are the ledger theory
+`~/.claude/docs/dev/claims.kb/model-policy.md` and its claims. The design
+replaced the brief's PreToolUse hook with one mod hook, `turn.step`
+(`DESIGN`, `BRIEF_DRIFT`).
+
+### Steps
+
+- [x] Read the existing Bash hook, `claude-usage-rate`, and `tmux-spawn`.
+- [x] Design with the owner, serialized to the ledger.
+- [ ] Probes: `TURN_STEP`, `INHERITED_ID`, `PROC_ENV`, `GUARD`, `ASK_IN_STEP`.
+- [ ] Policy, CLI, and automatic mode, with tests of the decisions.
+- [ ] The mod, and `tmux-spawn` (`TMUX_THREAD`).

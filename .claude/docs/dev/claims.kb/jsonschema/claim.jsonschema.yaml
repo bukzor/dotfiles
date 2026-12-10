@@ -24,6 +24,11 @@ $defs:
     required:
       - label
       - standing
+    dependentSchemas:
+      holder:
+        properties:
+          standing:
+            const: open
     properties:
       label:
         description: >-
@@ -41,11 +46,24 @@ $defs:
       standing:
         description: >-
           The sigil, spelled out -- it signs the judge: bare (no judge
-          needed -- a checkable fact, or follows from its premises) |
+          needed -- a fact with no check owed, or follows from its premises) |
           open (?, no one's yet) | agent (+, the agent's call, veto
           invited) | user (!, the user's call)
         type: string
         enum: [bare, open, agent, user]
+      holder:
+        description: >-
+          Open claims only: whose answer the question is worked from while
+          it awaits settlement -- agent (`?+`) or user (`?!`). The text
+          still names what would close it, and a held answer grounds
+          nothing: a reader of `open` reads this claim as open. Absent is
+          a plain `?`, an open question nobody holds an answer to. A
+          field rather than a standing value so that every reader of
+          `open` keeps working, as every scan for `?` still finds `?+`.
+          (Agent-authored 2026-12-03 on @bukzor's ruling of that day,
+          vetoable.)
+        type: string
+        enum: [agent, user]
       verdict:
         description: >-
           Present only when a judgment took the claim out of force.
@@ -94,8 +112,8 @@ $defs:
           the form the body's callouts use (`<session>#L<n>`, a bare
           session prefix, or an owner commit); `words` is the owner's
           phrase constituting the ruling, quoted sensatim (rather than
-          verbatim); `about` names what
-          was ruled on, which is what makes "seems good enough to me"
+          verbatim); `about` names what was ruled on, which is what
+          makes "seems good enough to me"
           legible as a ruling on a draft rather than on a content.
         oneOf:
           - type: string

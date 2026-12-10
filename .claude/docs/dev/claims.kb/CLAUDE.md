@@ -2,7 +2,8 @@
 
 The ledger of commitments about how work gets done under `~/.claude`.
 `../claims.md` is the entry point. Each child is a theory: `X.md`
-stipulating an ontology beside `X.kb/` holding the claims confined to it.
+stipulating an ontology beside `X/` holding the claims confined to it
+(older theories use `X.kb/`).
 
 ## What belongs here
 
