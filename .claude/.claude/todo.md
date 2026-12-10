@@ -4,6 +4,20 @@ managed-by: Skill(llm-subtask)
 
 Scope: Claude configuration (`~/.claude` itself).
 
+- [ ] Make session naming fire consistently: `hooks/session-rename.py`
+      (UserPromptSubmit) adds a one-line reminder while the session is
+      unnamed, from about the 2nd prompt on. The trigger
+      `when/the-session-focus-becomes-clear--naming-the-session.md` works
+      where it fires but has no event to hang on (owner, 2026-12-10: "i wish
+      it was a bit more consistent").
+- [ ] Skill-bank IMPERATIVE `Bash("ls -RF skill.kb/must-read.kb/")` is
+      cwd-relative, so every skill load composes a `(cd … && ls)` and trips
+      `before/composing-a-Bash-command.md`. Give the canonical text (in
+      `skills/llm-must-read-kb/SKILL.md`, "Skill scope") a command that runs
+      as written from any cwd, e.g. `llm-must-read-ls` on the skill's base
+      dir. Canonical text: owner's call. Related, unanswered: should a blind
+      run skip the startup `must-read://~` listing, given "look at no other
+      file"?
 - [ ] [todo.kb/2026-07-07-000-lazy-load-system-for-capabilities-disabled-in-context-slimming-pass.md](todo.kb/2026-07-07-000-lazy-load-system-for-capabilities-disabled-in-context-slimming-pass.md)
 - [ ] Adjudicate 14 sessions.kb entries the schema rejects, uncovered by
       the `penguin/` -> `penguin.kb/` rename (2026-08-10). The collection
