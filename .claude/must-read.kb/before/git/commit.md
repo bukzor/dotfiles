@@ -13,7 +13,7 @@ with explicit paths — never bare `git commit`.
 
 ## Untracked files
 
-**Prefer asking** when disposition is unclear. Use judgment for obvious cases.
+Leave one whose disposition is unclear unstaged, and name it in your report.
 
 - **Unrelated work**: Leave as-is
 - **Scratch files**: `mv trash/` (prefer over `rm`)
