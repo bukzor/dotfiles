@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://json-schema.org/draft/2020-12/schema
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: A goal of the user's
+description: |
+  Frontmatter for an entry in user-intent.kb/: one goal, above any one
+  project. `why:` (from llm-design-kb's layer entry) points at the goals
+  this one serves; a destination's is empty. A means may serve several.
+$ref: "skill://llm-design-kb/jsonschema/layer-entry.jsonschema.yaml#base"
+required: [kind, status]
+properties:
+  kind:
+    description: |
+      destination: wanted for itself, by the user's word. means: wanted
+      for what it serves. undecided: the user has not ruled which.
+    enum: [destination, means, undecided]
+  status:
+    description: |
+      active: being worked. stalled: wanted, but no progress lately.
+      retired: no longer pursued; kept for its history.
+    enum: [active, stalled, retired]
+unevaluatedProperties: false
