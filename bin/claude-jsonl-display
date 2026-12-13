@@ -184,13 +184,11 @@ def update_state(content: Content, state: State) -> State:
             new_role = "assistant"
     elif item_type == "assistant":
         new_role = "assistant"
-    elif item_type == "attachment":
-        # Attachments (e.g. hook events) belong to the surrounding assistant
-        # turn — advance the sub-number so the box header doesn't repeat.
-        return State(state.role, state.msg_num, state.sub_num + 1)
     else:
-        # system, stream_event, result don't change role
-        return state
+        # Everything else (attachments, system, notes) belongs to the
+        # surrounding turn. Advance the sub-number anyway: section labels are
+        # back-reference targets, so each must be unique.
+        return State(state.role, state.msg_num, state.sub_num + 1)
 
     # Increment turn number when role changes, otherwise increment sub-number
     if new_role != state.role and state.role != "":
@@ -390,41 +388,15 @@ def format_hook_attachment(att: Content, state: State, att_type: str) -> Text:
     return parts
 
 
-def format_command_permissions(att: Content, state: State) -> Text:
-    tools = att.get("allowedTools") or []
-    body = ", ".join(tools) if tools else "(none)"
-    return [colorize(f"▸ {state} Command permissions: {body}", Color.CYAN)]
+def format_note(state: State, text: str) -> Text:
+    """One-line annotation for low-salience records."""
+    return [colorize(f"▸ {state} {text}", Color.CYAN)]
 
 
 def format_edited_text_file(att: Content, state: State) -> Text:
     filename = att.get("filename", "?")
     snippet = att.get("snippet") or ""
     return format_boxed_message(f"EDITED {filename}", snippet, state, Color.CYAN)
-
-
-def format_skill_listing(att: Content, state: State) -> Text:
-    count = att.get("skillCount", 0)
-    note = "initial" if att.get("isInitial") else "updated"
-    return [colorize(f"▸ {state} Skill listing ({note}): {count} skills", Color.CYAN)]
-
-
-def format_deferred_tools_delta(att: Content, state: State) -> Text:
-    added = len(att.get("addedNames") or [])
-    removed = len(att.get("removedNames") or [])
-    readded = len(att.get("readdedNames") or [])
-    pending = len(att.get("pendingMcpServers") or [])
-    bits: list[str] = []
-    if added:
-        bits.append(f"+{added}")
-    if removed:
-        bits.append(f"-{removed}")
-    if readded:
-        bits.append(f"re-added {readded}")
-    if pending:
-        bits.append(f"pending MCP: {pending}")
-    if not bits:
-        bits.append("(no change)")
-    return [colorize(f"▸ {state} Deferred tools delta: {' '.join(bits)}", Color.CYAN)]
 
 
 def format_nested_memory(att: Content, state: State) -> Text:
@@ -474,52 +446,6 @@ def format_diagnostics(att: Content, state: State) -> Text:
     return parts
 
 
-def format_agent_listing_delta(att: Content, state: State) -> Text:
-    added = len(att.get("addedTypes") or [])
-    removed = len(att.get("removedTypes") or [])
-    if att.get("isInitial"):
-        return [colorize(f"▸ {state} Agent listing (initial): {added} agents", Color.CYAN)]
-    bits: list[str] = []
-    if added:
-        bits.append(f"+{added}")
-    if removed:
-        bits.append(f"-{removed}")
-    if not bits:
-        bits.append("(no change)")
-    return [colorize(f"▸ {state} Agent listing delta: {' '.join(bits)}", Color.CYAN)]
-
-
-def format_date_change(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Date change → {att.get('newDate', '?')}", Color.CYAN)]
-
-
-def format_auto_mode(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Auto mode ({att.get('reminderType', '?')})", Color.CYAN)]
-
-
-def format_auto_mode_exit(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Auto mode exit", Color.CYAN)]
-
-
-def _plan_mode_suffix(att: Content) -> str:
-    path = att.get("planFilePath", "?")
-    exists = "exists" if att.get("planExists") else "new"
-    return f"{path} ({exists})"
-
-
-def format_plan_mode(att: Content, state: State) -> Text:
-    sub = " [subagent]" if att.get("isSubAgent") else ""
-    return [colorize(f"▸ {state} Plan mode{sub}: {_plan_mode_suffix(att)}", Color.CYAN)]
-
-
-def format_plan_mode_exit(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Plan mode exit: {_plan_mode_suffix(att)}", Color.CYAN)]
-
-
-def format_ultrathink_effort(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Ultrathink effort", Color.CYAN)]
-
-
 def format_file(att: Content, state: State) -> Text:
     display = att.get("displayPath") or att.get("filename", "?")
     file_data = (att.get("content") or {}).get("file") or {}
@@ -528,38 +454,108 @@ def format_file(att: Content, state: State) -> Text:
     )
 
 
-def format_already_read_file(att: Content, state: State) -> Text:
-    display = att.get("displayPath") or att.get("filename", "?")
-    return [colorize(f"▸ {state} Already read: {display}", Color.CYAN)]
+def _tree_scalar(value: object) -> str:
+    """One-line scalar. Strings print bare unless that would misread as
+    another value (empty, padded, or JSON-literal like `true` or `1`)."""
+    if isinstance(value, str):
+        try:
+            json.loads(value)
+            ambiguous = True
+        except json.JSONDecodeError:
+            ambiguous = value == "" or value != value.strip()
+        return json.dumps(value, ensure_ascii=False) if ambiguous else value
+    else:
+        return json.dumps(value, ensure_ascii=False)
 
 
-def format_task_reminder(att: Content, state: State) -> Text:
-    return [colorize(f"▸ {state} Task reminder ({att.get('itemCount', 0)} items)", Color.CYAN)]
+def render_tree(value: object) -> list[str]:
+    """Lossless YAML-like lines for JSON data; multi-line strings print as
+    literal `|` blocks so their text stays readable and greppable."""
+    if isinstance(value, dict) and value:
+        lines: list[str] = []
+        for key, item in value.items():
+            sub = render_tree(item)
+            if isinstance(item, (dict, list)) and item:
+                lines += [f"{key}:"] + ["  " + line for line in sub]
+            elif sub[0] == "|":
+                lines += [f"{key}: |"] + sub[1:]
+            else:
+                lines.append(f"{key}: {sub[0]}")
+        return lines
+    elif isinstance(value, list) and value:
+        lines = []
+        for item in value:
+            sub = render_tree(item)
+            lines += ["- " + sub[0]] + ["  " + line for line in sub[1:]]
+        return lines
+    elif isinstance(value, str) and "\n" in value:
+        return ["|"] + ["  " + line for line in value.split("\n")]
+    else:
+        return [_tree_scalar(value)]
+
+
+def format_attachment_tree(att: Content, state: State) -> Text:
+    """Every field of the attachment: a one-line note when it fits, else a box."""
+    att_type = att["type"]
+    fields = {k: v for k, v in att.items() if k != "type"}
+    lines = render_tree(fields) if fields else []
+    one_line = f"{att_type}: {', '.join(lines)}" if lines else att_type
+    if len(one_line) <= 120 and not any(line.startswith(" ") for line in lines):
+        return format_note(state, one_line)
+    else:
+        return format_boxed_message(att_type, "\n".join(lines), state, Color.CYAN)
 
 
 _ATTACHMENT_FORMATTERS: dict[str, Callable[[Content, State], Text]] = {
-    "command_permissions": format_command_permissions,
     "edited_text_file": format_edited_text_file,
-    "skill_listing": format_skill_listing,
-    "deferred_tools_delta": format_deferred_tools_delta,
     "nested_memory": format_nested_memory,
     "queued_command": format_queued_command,
     "diagnostics": format_diagnostics,
-    "agent_listing_delta": format_agent_listing_delta,
-    "date_change": format_date_change,
-    "auto_mode": format_auto_mode,
-    "auto_mode_exit": format_auto_mode_exit,
-    "plan_mode": format_plan_mode,
-    "plan_mode_exit": format_plan_mode_exit,
-    "ultrathink_effort": format_ultrathink_effort,
     "file": format_file,
-    "already_read_file": format_already_read_file,
-    "task_reminder": format_task_reminder,
 }
 
+# Shown in full by `format_attachment_tree`. An explicit list, so a type
+# Claude Code adds later still surfaces as UNKNOWN.
+_TREE_ATTACHMENT_TYPES = frozenset({
+    "agent_listing_delta",
+    "already_read_file",
+    "auto_mode",
+    "auto_mode_exit",
+    "auto_mode_rules",
+    "budget_usd",
+    "command_permissions",
+    "compact_file_reference",
+    "date",
+    "date_change",
+    "deferred_tools_delta",
+    "environment",
+    "instructions",
+    "invoked_skills",
+    "mcp_instructions_delta",
+    "model",
+    "plan_mode",
+    "plan_mode_exit",
+    "prompt_snapshot",
+    "remote_session_change",
+    "session_context",
+    "session_cron_carry",
+    "silent_turn_reminder",
+    "skill_listing",
+    "skill_mention",
+    "task_reminder",
+    "task_status",
+    "ultrathink_effort",
+})
 
-def format_attachment(content: Content, state: State) -> Text:
-    """Format an attachment record (hook events, etc.)."""
+# Client-side bookkeeping: absent from the requests sent to the model.
+_SILENT_ATTACHMENT_TYPES = frozenset({
+    "credential_org",
+    "deferred_tools_record",
+})
+
+
+def format_attachment(content: Content, state: State) -> Text | None:
+    """Format an attachment record (hook events, etc.); None for silent types."""
     att = content.get("attachment")
     if not isinstance(att, dict):
         return format_unknown("attachment", content, state)
@@ -567,11 +563,81 @@ def format_attachment(content: Content, state: State) -> Text:
     att_type = att.get("type")
     if not isinstance(att_type, str):
         return format_unknown(f"attachment/{att_type}", content, state)
-    if att_type.startswith("hook_"):
+    elif att_type.startswith("hook_"):
         return format_hook_attachment(att, state, att_type)
-    if (fn := _ATTACHMENT_FORMATTERS.get(att_type)) is not None:
+    elif att_type in _SILENT_ATTACHMENT_TYPES:
+        return None
+    elif (fn := _ATTACHMENT_FORMATTERS.get(att_type)) is not None:
         return fn(att, state)
-    return format_unknown(f"attachment/{att_type}", content, state)
+    elif att_type in _TREE_ATTACHMENT_TYPES:
+        return format_attachment_tree(att, state)
+    else:
+        return format_unknown(f"attachment/{att_type}", content, state)
+
+
+def format_system_record(content: Content, state: State) -> Text:
+    subtype = content.get("subtype", "")
+    if subtype == "local_command":
+        return format_boxed_message("local command", content["content"], state, Color.BLUE)
+    elif subtype == "init":
+        return format_system(content)
+    elif subtype == "turn_duration":
+        return format_note(state, (
+            f"Turn took {content['durationMs'] / 1000:.1f}s"
+            f" ({content['messageCount']} messages)"
+        ))
+    elif subtype == "away_summary":
+        return format_boxed_message("AWAY SUMMARY", content["content"], state, Color.CYAN)
+    elif subtype == "compact_boundary":
+        meta = content.get("compactMetadata") or {}
+        return [colorize(
+            f"══ {state} Conversation compacted ({meta.get('trigger', '?')}:"
+            f" {meta.get('preTokens', '?')} → {meta.get('postTokens', '?')} tokens)",
+            Color.BOLD,
+        )]
+    elif subtype == "informational":
+        return format_note(state, content["content"])
+    else:
+        return format_unknown(f"system/{subtype}", content, state)
+
+
+# Record type → field; re-emitted every turn, so shown only when the value changes.
+SESSION_SETTING_FIELDS = {
+    "agent-name": "agentName",
+    "ai-title": "aiTitle",
+    "custom-title": "customTitle",
+    "mode": "mode",
+    "permission-mode": "permissionMode",
+    "relocated": "relocatedCwd",
+}
+
+# API/telemetry bookkeeping that carries nothing a transcript reader wants.
+_SILENT_ITEM_TYPES = frozenset({
+    "api-request",
+    "api-request-blob",
+    "api-request-route",
+    "api-request-shape",
+    "atis-latch",
+    "cost-state",
+    "data-flow-incomplete",
+    "data-flow-records",
+    "derived-from",
+    "file-history-delta",
+    "last-prompt",
+    "progress",
+    "session-owner",
+    "tools-used",
+})
+
+
+def format_queue_operation(content: Content, state: State) -> Text | None:
+    """Show what the user queued while the agent was busy; other queue ops are silent."""
+    if content["operation"] != "enqueue":
+        return None
+    first_line = str(content.get("content") or "").strip().split("\n")[0]
+    if len(first_line) > 100:
+        first_line = first_line[:100] + "…"
+    return format_note(state, f"Queued: {first_line}")
 
 
 def format_turn(
@@ -597,13 +663,7 @@ def format_item(
         yield Output(format_stream_event(content)), state
 
     elif item_type == "system":
-        subtype = content.get('subtype', '')
-        if subtype == 'local_command':
-            yield Output(format_boxed_message("local command", content['content'], state, Color.BLUE)), state
-        elif subtype == 'init':
-            yield Output(format_system(content)), state
-        else:
-            yield Output(format_unknown(f"system/{subtype}", content, state)), state
+        yield Output(format_system_record(content, state)), state
 
     elif item_type == "user":
         yield from format_turn(format_user_message, content, state)
@@ -623,10 +683,24 @@ def format_item(
         yield Output(format_summary(content)), state
 
     elif item_type == "attachment":
-        yield Output(format_attachment(content, state)), state
+        if (text := format_attachment(content, state)) is not None:
+            yield Output(text), state
 
-    elif item_type == "progress":
-        pass  # hook progress events — no useful display content
+    elif item_type == "queue-operation":
+        if (text := format_queue_operation(content, state)) is not None:
+            yield Output(text), state
+
+    elif item_type in SESSION_SETTING_FIELDS:
+        value = content[SESSION_SETTING_FIELDS[item_type]]
+        yield Output(format_note(state, f"{item_type}: {value}")), state
+
+    elif item_type == "continued-in":
+        yield Output(format_note(
+            state, f"Continued in session {content['continuedInSessionId']}"
+        )), state
+
+    elif item_type in _SILENT_ITEM_TYPES:
+        pass
 
     else:
         yield Output(format_unknown("item_type", content, state)), state
@@ -679,6 +753,7 @@ def main():
     use_color = should_use_color(args)
 
     state = State("", 0, 0)
+    session_settings: dict[str, object] = {}
 
     for line_num, line in enumerate(sys.stdin, 1):
         line = line.strip()
@@ -691,6 +766,11 @@ def main():
             print(f"WARN: unable to decode json (line {line_num}):", error, file=sys.stderr)
             print(" ", repr(line), file=sys.stderr)
             continue
+
+        if (field := SESSION_SETTING_FIELDS.get(content.get("type"))) is not None:
+            if session_settings.get(field) == content[field]:
+                continue
+            session_settings[field] = content[field]
 
         try:
             state = update_state(content, state)
