@@ -4,6 +4,7 @@
 # X.<shell>.tested / X.checked beside the source), never tracked
 *.tested
 *.checked
+*.stamp
 *.did
 *.did.tmp
 

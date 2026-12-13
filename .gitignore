@@ -201,6 +201,7 @@ _viminfo
 .redo/
 *.tested
 *.checked
+*.stamp
 # bookkeeping litter from vendored minimal/do (.local/share/redo/do)
 .do_built
 .do_built.dir/

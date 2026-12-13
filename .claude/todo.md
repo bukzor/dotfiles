@@ -165,10 +165,6 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       `~/.local/share/alternatives/README.md`, which lists `vi/`, `gzip/`,
       `npm/` packages that don't exist (only `cc-toolchain/` does).
 
-- [ ] Local incremental `redo test` reuses a stale `bin/tests.checked`:
-      `default.checked.do` depends only on the `_check.sh` and `assert.sh`,
-      not on `bin/tests/*` or the scripts they test. CI (fresh checkout) is
-      unaffected; locally, `do -c test` forces it.
 
 ## Later
 

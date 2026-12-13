@@ -4,6 +4,7 @@
 # files written by logrotate-cron can. A job whose status file is missing has
 # never completed since the machinery was added.
 set -eu
+redo-always # its subject is job history, not repo files
 here=$(dirname "$0")
 repo=$(cd "$here/../.." && pwd)
 . "$repo/lib/sh/assert.sh"

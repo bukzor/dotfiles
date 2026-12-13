@@ -6,14 +6,14 @@ set -eu
 name=${2%.*}
 shell=${2##*.}
 
-# Only the shared assert lib and the test itself are universal deps; the
-# shell-config surface (absent on a pre-convergence checkout, e.g. main
-# before task 000 lands) is an extra staleness dep where present, not a
-# hard requirement -- a test that doesn't source it shouldn't need it to
-# exist.
-deps="lib/sh/assert.sh ${name}_test.sh"
-for f in .config/sh/functions.sh .config/sh/functions.d/*.sh \
-  .profile .bashrc .config/sh/bashrc.d/*.sh; do
+# The test, lib/sh (its assert lib, and the code under test for lib/sh/*),
+# and what the shell tests' hermetic HOME exposes: .profile, .bashrc, .config
+# and bin. Trees go by stamp (default.stamp.do), so a file added to one
+# reruns the test. .profile/.bashrc are absent on a pre-convergence checkout
+# (e.g. main before task 000 lands); a test that doesn't source them
+# shouldn't need them to exist.
+deps="${name}_test.sh lib/sh.stamp .config.stamp bin.stamp"
+for f in .profile .bashrc; do
   if [ -e "$f" ]; then
     deps="$deps $f"
   fi

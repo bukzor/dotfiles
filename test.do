@@ -6,6 +6,14 @@
 set -eu
 exec >&2
 
+# The vendored minimal do (CI's, on a fresh checkout) rewrites pass
+# certificates behind real redo's back; real redo then skips each as "you
+# modified it" and still exits 0 -- a stale pass. Never mix them in one tree.
+if [ -n "${DO_BUILT:-}" ] && [ -d .redo ]; then
+  echo "test: real redo keeps state here (.redo/); run \`redo test\`, not the vendored do"
+  exit 1
+fi
+
 targets=
 for t in .profile_test.sh .bashrc_test.sh .config/sh/functions.d/*_test.sh lib/sh/*_test.sh; do
   [ -e "$t" ] || continue # literal entry absent, or glob matched nothing

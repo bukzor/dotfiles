@@ -9,5 +9,6 @@ trash/
 
 # but re-ignore redo pass certificates (cf. ~/.gitignore)
 *.checked
+*.stamp
 *.tested
 *.did

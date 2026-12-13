@@ -5,6 +5,7 @@
 # (kitty/.gitmodules and the rest of the 9-file list turned out to be
 # genuinely mixed, not stale-seed -- escalated to todo 004, not checked here.)
 set -eu
+redo-always # its subject is the installed tools, not repo files
 here=$(dirname "$0")
 . "$here/lib/sh/assert.sh"
 
