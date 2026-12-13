@@ -165,9 +165,6 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       `~/.local/share/alternatives/README.md`, which lists `vi/`, `gzip/`,
       `npm/` packages that don't exist (only `cc-toolchain/` does).
 
-- [ ] `claude-usage-rate`: print the projection's uncertainty too
-      (rate ± × remaining hours; ±38 points for weekly at 0.23 %/hr over
-      165h). Offered 2026-12-13, not yet ruled on.
 - [ ] Local incremental `redo test` reuses a stale `bin/tests.checked`:
       `default.checked.do` depends only on the `_check.sh` and `assert.sh`,
       not on `bin/tests/*` or the scripts they test. CI (fresh checkout) is

@@ -285,7 +285,8 @@ def format_report(report: RateReport, *, show_window: bool = True) -> str:
         lines.append(f"  (interval too short to project: {RESOLUTION}% steps over {report.elapsed_hours * 60:.1f} min)")
     else:
         lines += [
-            f"  {'projected at reset:':<{LABEL_W}} {report.projected_percent:{PCT_W}.1f}%",
+            f"  {'projected at reset:':<{LABEL_W}} {report.projected_percent:{PCT_W}.1f}%"
+            f" ±{report.rate_uncertainty * report.remaining_hours:.1f}",
             f"  {'suggested rate change:':<{LABEL_W}} {report.rate_change_needed:+{PCT_W}.0f}%",
         ]
     return "\n".join(lines)

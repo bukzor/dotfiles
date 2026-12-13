@@ -152,6 +152,9 @@ def test_rate_shows_quantization_uncertainty() -> None:
     # 0.1% resolution over T0 - 3h .. T1: 0.1 / (3h10m) = 0.0316 %/hr
     out, err, _ = run(since=None, now=T1 + timedelta(minutes=1), fetch=refuse_fetch)
     assert "±0.0316" in out, (out, err)
+    # projected: ±0.0316 %/hr over the 164h50m left until reset = ±5.2 points
+    projected = next(line for line in out.splitlines() if "projected at reset:" in line)
+    assert "±5.2" in projected, projected
 
 
 def test_too_short_interval_withholds_projection() -> None:
