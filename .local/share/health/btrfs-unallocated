@@ -1,0 +1,41 @@
+#!/bin/bash
+# Health check, Nagios contract: 0 OK, 2 CRITICAL, 3 UNKNOWN.
+#
+# btrfs divides the device into chunks, each dedicated to either data or
+# metadata. Once every byte belongs to some chunk, metadata cannot grow, and
+# writes fail with ENOSPC while df still reports plenty free -- that free space
+# is stranded inside half-empty data chunks. On 2026-12-13 this broke a git ref
+# update with 47 GB "free", invisible to root-filesystem.conf's df test.
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo "BTRFS UNKNOWN - check exited $error"
+  exit 3
+}
+trap onerror ERR
+
+# Metadata here is DUP in 512 MiB chunks, so each time it grows it takes 1 GiB
+# of unallocated space. Alarming below 2 GiB leaves one growth of warning.
+MIN_UNALLOCATED=$(( 2 * 1024**3 ))
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+# Unprivileged, `usage` warns on stderr that it cannot show per-device detail,
+# but the overall totals it still prints include the one this check needs.
+unallocated="$(
+  btrfs filesystem usage --raw / 2>/dev/null |
+    sed -n 's/^[[:space:]]*Device unallocated:[[:space:]]*//p'
+)"
+human="$(numfmt --to=iec-i --suffix=B --format=%.2f "$unallocated")"
+
+if (( unallocated < MIN_UNALLOCATED )); then
+  echo "BTRFS CRITICAL - $human unallocated; free it with: sudo btrfs balance start -dusage=10 /"
+  exit 2
+fi
+
+echo "BTRFS OK - $human unallocated"
