@@ -14,13 +14,30 @@ with the OAuth token Claude Code already stores at
 change without notice.
 
 `percent` is defined as usage since the window opened, so percent divided by
-hours-elapsed-since-window-start is the exact average rate so far -- no
-history or sampling needed.
+hours-elapsed-since-window-start is the exact average rate so far.
 
-Usage: claude-usage-rate
+--since measures pace only from a given moment (e.g. a change in usage
+policy). The API reports only the current percent, so every run appends its
+readings to SAMPLES_PATH; the baseline is the recorded reading in the same
+window nearest SINCE, but before it by no more than MAX_LEAK_FRACTION of the
+measured interval, which bounds the share of pre-SINCE usage in the rate. A
+SINCE before the window opened just means the window start, at 0%.
+
+Readings are quantized to RESOLUTION, so a rate is uncertain by RESOLUTION per
+hour measured. When that exceeds the pace being compared against, the interval
+is too short to say anything, and no projection is printed.
+
+SAMPLES_PATH doubles as a response cache: the latest reading is reused while it
+covers MIN_COVERAGE of the measured interval (baseline to now). On HTTP 429 the
+latest reading is used regardless, with a warning saying how stale it is.
+
+Usage: claude-usage-rate [--since WHEN]   (WHEN: anything `date -d` accepts,
+                                           e.g. "2 hours ago", "10:30", "yesterday 9am")
 """
 
+import argparse
 import json
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -29,8 +46,17 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 CREDENTIALS_PATH = Path.home() / ".claude" / ".credentials.json"
+SAMPLES_PATH = Path.home() / ".local" / "state" / "claude-usage-rate" / "samples.jsonl"
 USAGE_API_URL = "https://api.anthropic.com/api/oauth/usage"
 PERIOD_HOURS = {"session": 5, "weekly": 24 * 7}
+# resets_at carries sub-second jitter across limits sharing one window (e.g. the two
+# weekly buckets), and across calls, so windows match within a tolerance.
+SAME_WINDOW = timedelta(minutes=1)
+# [!DRAFT] 2026-12-13, agent-chosen, vetoable: MIN_COVERAGE and MAX_LEAK_FRACTION
+# (the latter caps the measured share of usage before --since at about 1/6).
+MIN_COVERAGE = 0.95
+MAX_LEAK_FRACTION = 0.2
+RESOLUTION = 0.1  # of percent_precise
 
 
 class TokenExpired(Exception):
@@ -38,15 +64,84 @@ class TokenExpired(Exception):
 
 
 @dataclass(frozen=True)
-class RateReport:
+class Sample:
+    at: datetime
+    group: str
     label: str
-    percent: float
     resets_at: datetime
-    elapsed_hours: float
-    remaining_hours: float
-    current_rate: float
+    percent: float
+
+    @property
+    def window_start(self) -> datetime:
+        return self.resets_at - timedelta(hours=PERIOD_HOURS[self.group])
+
+    def in_window_of(self, other: "Sample") -> bool:
+        return self.label == other.label and abs(self.resets_at - other.resets_at) < SAME_WINDOW
+
+    def to_json(self) -> str:
+        return json.dumps(
+            {
+                "at": self.at.isoformat(),
+                "group": self.group,
+                "label": self.label,
+                "resets_at": self.resets_at.isoformat(),
+                "percent": self.percent,
+            }
+        )
+
+    @classmethod
+    def from_json(cls, line: str) -> "Sample":
+        d = json.loads(line)
+        return cls(
+            at=datetime.fromisoformat(d["at"]),
+            group=d["group"],
+            label=d["label"],
+            resets_at=datetime.fromisoformat(d["resets_at"]),
+            percent=d["percent"],
+        )
+
+
+@dataclass(frozen=True)
+class RateReport:
+    current: Sample
+    baseline: Sample  # percent at the start of the measured interval
+    since: datetime | None
     avg_remaining_rate: float
-    projected_percent: float
+
+    @property
+    def is_window_start(self) -> bool:
+        return self.baseline.at == self.current.window_start
+
+    def coverage(self, now: datetime) -> float:
+        """Fraction of the interval baseline..now that this report's reading accounts for."""
+        if now >= self.current.resets_at:
+            return 0.0
+        return (self.current.at - self.baseline.at) / (now - self.baseline.at)
+
+    @property
+    def elapsed_hours(self) -> float:
+        return (self.current.at - self.baseline.at).total_seconds() / 3600
+
+    @property
+    def remaining_hours(self) -> float:
+        return (self.current.resets_at - self.current.at).total_seconds() / 3600
+
+    @property
+    def current_rate(self) -> float:
+        return (self.current.percent - self.baseline.percent) / self.elapsed_hours
+
+    @property
+    def rate_uncertainty(self) -> float:
+        return RESOLUTION / self.elapsed_hours
+
+    @property
+    def is_too_short(self) -> bool:
+        """Quantization noise swamps the comparison against the needed pace."""
+        return self.rate_uncertainty > self.avg_remaining_rate
+
+    @property
+    def projected_percent(self) -> float:
+        return self.current.percent + self.current_rate * self.remaining_hours
 
     @property
     def rate_change_needed(self) -> float:
@@ -73,74 +168,208 @@ def fetch_usage(token: str) -> dict:
         return json.load(response)
 
 
+def load_samples(path: Path) -> list[Sample]:
+    if not path.exists():
+        return []
+    return [Sample.from_json(line) for line in path.read_text().splitlines() if line]
+
+
+def append_samples(path: Path, samples: list[Sample]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.writelines(sample.to_json() + "\n" for sample in samples)
+
+
+def parse_when(text: str) -> datetime:
+    """Parse a git-log-style date ("2 hours ago", "10:30", ISO) via GNU date."""
+    result = subprocess.run(["date", "-d", text, "+%s"], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise ValueError(result.stderr.strip())
+    return datetime.fromtimestamp(int(result.stdout), tz=UTC)
+
+
 def limit_label(limit: dict) -> str:
     scope = limit["scope"] or {}
     model = (scope.get("model") or {}).get("display_name")
     return f"{limit['group']} ({model})" if model else limit["group"]
 
 
-def compute_rate_report(now: datetime, limit: dict) -> RateReport:
-    resets_at = datetime.fromisoformat(limit["resets_at"])
-    period_hours = PERIOD_HOURS[limit["group"]]
-    window_start = resets_at - timedelta(hours=period_hours)
-    elapsed_hours = (now - window_start).total_seconds() / 3600
-    remaining_hours = (resets_at - now).total_seconds() / 3600
-    percent = limit["percent"]
-    current_rate = percent / elapsed_hours
-
-    return RateReport(
+def sample_from_limit(now: datetime, limit: dict) -> Sample:
+    return Sample(
+        at=now,
+        group=limit["group"],
         label=limit_label(limit),
-        percent=percent,
-        resets_at=resets_at,
-        elapsed_hours=elapsed_hours,
-        remaining_hours=remaining_hours,
-        current_rate=current_rate,
-        avg_remaining_rate=(100 - percent) / remaining_hours,
-        projected_percent=percent + current_rate * remaining_hours,
+        resets_at=datetime.fromisoformat(limit["resets_at"]),
+        percent=limit.get("percent_precise", limit["percent"]),
     )
+
+
+def latest_readings(history: list[Sample]) -> list[Sample]:
+    """The readings from the most recent fetch."""
+    if not history:
+        return []
+    latest_at = max(s.at for s in history)
+    return [s for s in history if s.at == latest_at]
+
+
+def choose_baseline(current: Sample, since: datetime | None, history: list[Sample]) -> Sample | None:
+    """The reading in current's window nearest `since`, preceding it by at most MAX_LEAK_FRACTION of the
+    measured interval; None if there is none."""
+    window_start = Sample(
+        at=current.window_start, group=current.group, label=current.label, resets_at=current.resets_at, percent=0
+    )
+    if since is None or since <= current.window_start:
+        return window_start
+    max_leak = MAX_LEAK_FRACTION * max(current.at - since, timedelta(0))
+    candidates = [
+        s for s in [window_start, *history] if s.in_window_of(current) and since - max_leak <= s.at < current.at
+    ]
+    return min(candidates, key=lambda s: abs(s.at - since), default=None)
+
+
+def compute_rate_report(current: Sample, baseline: Sample, since: datetime | None) -> RateReport:
+    remaining_hours = (current.resets_at - current.at).total_seconds() / 3600
+    return RateReport(
+        current=current,
+        baseline=baseline,
+        since=since,
+        avg_remaining_rate=(100 - current.percent) / remaining_hours,
+    )
+
+
+def compute_rate_reports(
+    currents: list[Sample], since: datetime | None, history: list[Sample]
+) -> list[RateReport] | None:
+    """None if any bucket lacks a baseline reading for `since`."""
+    reports = []
+    for current in currents:
+        baseline = choose_baseline(current, since, history)
+        if baseline is None:
+            return None
+        reports.append(compute_rate_report(current, baseline, since))
+    return reports
+
+
+def min_coverage(reports: list[RateReport] | None, now: datetime) -> float:
+    if not reports:
+        return 0.0
+    return min(report.coverage(now) for report in reports)
 
 
 LABEL_W = 23  # widest label ("suggested rate change:") + 1
 RATE_W = 7  # e.g. "35.1270"
 HOUR_W = 6  # e.g. "149.2"
 PCT_W = 5  # e.g. "16.8" / "+945"
+UNC_W = 9  # e.g. " ±0.0316"
+TIME_FMT = "%a %b %d %I:%M%p %Z"
 
 
 def format_report(report: RateReport, *, show_window: bool = True) -> str:
-    local_reset = report.resets_at.astimezone().strftime("%a %b %d %I:%M%p %Z")
-    elapsed_note = f"  (over {report.elapsed_hours:{HOUR_W}.1f}h elapsed)" if show_window else ""
+    current, baseline = report.current, report.baseline
+    reset_minute = (current.resets_at + timedelta(seconds=30)).replace(second=0, microsecond=0)
+    local_reset = reset_minute.astimezone().strftime(TIME_FMT)
+    if report.is_window_start:
+        interval = "elapsed"
+    else:
+        local_since = baseline.at.astimezone().strftime(TIME_FMT)
+        interval = f"since {local_since}{offset_note(baseline.at, report.since)}, from {baseline.percent}%"
+    elapsed_note = f"  (over {report.elapsed_hours:{HOUR_W}.1f}h {interval})" if show_window else ""
     remaining_note = f"  (over {report.remaining_hours:{HOUR_W}.1f}h remaining)" if show_window else ""
+    uncertainty = f" ±{report.rate_uncertainty:.4f}"
     lines = [
-        f"{report.label}: {report.percent}% used, resets {local_reset}",
-        f"  {'current rate:':<{LABEL_W}} {report.current_rate:{RATE_W}.4f} %/hr{elapsed_note}",
-        f"  {'avg-remaining rate:':<{LABEL_W}} {report.avg_remaining_rate:{RATE_W}.4f} %/hr{remaining_note}",
-        f"  {'projected at reset:':<{LABEL_W}} {report.projected_percent:{PCT_W}.1f}%",
-        f"  {'suggested rate change:':<{LABEL_W}} {report.rate_change_needed:+{PCT_W}.0f}%",
+        f"{current.label}: {current.percent}% used, resets {local_reset}",
+        f"  {'current rate:':<{LABEL_W}} {report.current_rate:{RATE_W}.4f}{uncertainty:<{UNC_W}} %/hr{elapsed_note}",
+        f"  {'avg-remaining rate:':<{LABEL_W}} {report.avg_remaining_rate:{RATE_W}.4f}{'':<{UNC_W}} %/hr{remaining_note}",
     ]
+    if report.is_too_short:
+        lines.append(f"  (interval too short to project: {RESOLUTION}% steps over {report.elapsed_hours * 60:.1f} min)")
+    else:
+        lines += [
+            f"  {'projected at reset:':<{LABEL_W}} {report.projected_percent:{PCT_W}.1f}%",
+            f"  {'suggested rate change:':<{LABEL_W}} {report.rate_change_needed:+{PCT_W}.0f}%",
+        ]
     return "\n".join(lines)
 
 
+def offset_note(baseline_at: datetime, since: datetime | None) -> str:
+    """How far the baseline lands from the requested --since, if noticeably."""
+    if since is None:
+        return ""
+    minutes = (baseline_at - since).total_seconds() / 60
+    if abs(minutes) < 0.5:
+        return ""
+    return f" ({abs(minutes):.0f} min {'after' if minutes > 0 else 'before'} --since)"
+
+
+def age_note(reading: Sample, now: datetime) -> str:
+    local_at = reading.at.astimezone().strftime("%I:%M%p %Z")
+    return f"from {local_at}, {(now - reading.at).total_seconds() / 60:.0f} min old"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Compare current usage pace against the pace that lands at 100% by reset."
+    )
+    parser.add_argument(
+        "--since",
+        metavar="WHEN",
+        help='measure pace only from WHEN (anything `date -d` accepts, e.g. "2 hours ago")',
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     try:
-        token = load_token()
-    except TokenExpired as e:
-        sys.exit(f"OAuth token expired ({e}) -- run any `claude` command to refresh it, then retry.")
-
-    data = fetch_usage(token)
-    assert "limits" in data, data
-    limits = [limit for limit in data["limits"] if limit["resets_at"] is not None]
-
+        since = parse_when(args.since) if args.since else None
+    except ValueError as e:
+        sys.exit(f"--since: {e}")
     now = datetime.now(UTC)
-    reports = [compute_rate_report(now, limit) for limit in limits]
+    history = load_samples(SAMPLES_PATH)
+    cached = latest_readings(history)
+    cached_reports = compute_rate_reports(cached, since, history)
+    coverage = min_coverage(cached_reports, now)
 
-    # resets_at carries sub-second jitter across limits sharing one window (e.g. the two
-    # weekly buckets), so dedup at minute resolution rather than exact equality.
-    seen_resets: set[datetime] = set()
+    if coverage >= MIN_COVERAGE:
+        assert cached_reports is not None, cached
+        reports = cached_reports
+        print(f"(cached reading, {age_note(cached[0], now)})", file=sys.stderr)
+    else:
+        try:
+            token = load_token()
+        except TokenExpired as e:
+            sys.exit(f"OAuth token expired ({e}) -- run any `claude` command to refresh it, then retry.")
+        try:
+            data = fetch_usage(token)
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            if cached_reports is None:
+                sys.exit(f"usage API rate-limited (HTTP 429), and no cached reading serves --since {args.since!r}.")
+            print(
+                f"WARNING: usage API rate-limited (HTTP 429); using cached reading,"
+                f" {age_note(cached[0], now)}, covering {coverage:.0%} of the measured interval.",
+                file=sys.stderr,
+            )
+            reports = cached_reports
+        else:
+            assert "limits" in data, data
+            currents = [sample_from_limit(now, limit) for limit in data["limits"] if limit["resets_at"] is not None]
+            append_samples(SAMPLES_PATH, currents)
+            fresh_reports = compute_rate_reports(currents, since, history)
+            if fresh_reports is None:
+                sys.exit(
+                    f"no reading recorded at or after {args.since!r} in this window;"
+                    f" readings are logged to {SAMPLES_PATH} on each run."
+                )
+            reports = fresh_reports
+
+    seen_windows: list[datetime] = []
     formatted = []
     for report in reports:
-        window_key = report.resets_at.replace(second=0, microsecond=0)
-        show_window = window_key not in seen_resets
-        seen_resets.add(window_key)
+        resets_at = report.current.resets_at
+        show_window = not any(abs(resets_at - seen) < SAME_WINDOW for seen in seen_windows)
+        seen_windows.append(resets_at)
         formatted.append(format_report(report, show_window=show_window))
     print("\n\n".join(formatted))
 

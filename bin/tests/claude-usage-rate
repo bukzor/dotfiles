@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Hermetic test of claude-usage-rate's reading cache and HTTP-429 fallback:
+no network, no real samples file, a frozen clock.
+
+History (by default): one weekly window, read at T0 (1.6%) and T1 = T0 + 10min (1.7%).
+
+Usage: bin/tests/claude-usage-rate   (UNDER_TEST overrides the script path)
+"""
+
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import sys
+import tempfile
+import urllib.error
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+UNDER_TEST = Path(os.environ.get("UNDER_TEST", Path(__file__).parent.parent / "claude-usage-rate"))
+RESETS_AT = datetime(2026, 12, 20, 14, tzinfo=UTC)
+T0 = RESETS_AT - timedelta(days=7, hours=-3)  # 3h into the window
+T1 = T0 + timedelta(minutes=10)
+
+
+class Fetched(Exception):
+    pass
+
+
+def reading(at: datetime, percent: float) -> str:
+    return json.dumps(
+        {
+            "at": at.isoformat(),
+            "group": "weekly",
+            "label": "weekly",
+            "resets_at": RESETS_AT.isoformat(),
+            "percent": percent,
+        }
+    )
+
+
+def refuse_fetch(token: str) -> dict:
+    raise Fetched()
+
+
+def rate_limited(token: str) -> dict:
+    raise urllib.error.HTTPError("url", 429, "Too Many Requests", None, None)  # pyright: ignore[reportArgumentType]
+
+
+def fetch_ok(token: str) -> dict:
+    limit = {"group": "weekly", "percent": 2, "percent_precise": 1.9, "resets_at": RESETS_AT.isoformat(), "scope": None}
+    return {"limits": [limit]}
+
+
+def run(
+    *,
+    since: datetime | None,
+    now: datetime,
+    fetch,
+    history: tuple[tuple[datetime, float], ...] = ((T0, 1.6), (T1, 1.7)),
+) -> tuple[str, str, Path]:
+    """(stdout, stderr incl. any exit message, samples path) of one main() call."""
+    loader = importlib.machinery.SourceFileLoader("claude_usage_rate", str(UNDER_TEST))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    assert spec, UNDER_TEST
+    m: Any = importlib.util.module_from_spec(spec)
+    loader.exec_module(m)
+
+    samples = Path(tempfile.mkdtemp()) / "samples.jsonl"
+    samples.write_text("".join(reading(at, percent) + "\n" for at, percent in history))
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    m.SAMPLES_PATH = samples
+    m.load_token = lambda: "token"
+    m.fetch_usage = fetch
+    m.datetime = FrozenDatetime
+    sys.argv = ["claude-usage-rate"] + (["--since", since.isoformat()] if since else [])
+
+    out, err = io.StringIO(), io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        try:
+            m.main()
+        except SystemExit as e:
+            print(e, file=sys.stderr)
+    return out.getvalue(), err.getvalue(), samples
+
+
+def test_reuses_reading_covering_the_interval() -> None:
+    # 1 min stale over a 3h10m interval: >99% covered
+    out, err, _ = run(since=None, now=T1 + timedelta(minutes=1), fetch=refuse_fetch)
+    assert "cached reading" in err, err
+    assert "1.7% used" in out, out
+
+
+def test_refetches_when_coverage_is_short() -> None:
+    # 1 min stale over an 11 min interval (--since T0): 91% covered
+    try:
+        run(since=T0, now=T1 + timedelta(minutes=1), fetch=refuse_fetch)
+    except Fetched:
+        return
+    raise AssertionError("expected a fetch")
+
+
+def test_fetch_appends_and_reports_fresh_reading() -> None:
+    out, err, samples = run(since=T0, now=T1 + timedelta(minutes=1), fetch=fetch_ok)
+    assert "1.9% used" in out, (out, err)
+    assert len(samples.read_text().splitlines()) == 3, samples.read_text()
+
+
+def test_rate_limited_falls_back_with_staleness_warning() -> None:
+    out, err, _ = run(since=T0, now=T1 + timedelta(minutes=1), fetch=rate_limited)
+    assert "WARNING" in err and "1 min old" in err and "covering 91%" in err, err
+    assert "1.7% used" in out, out
+
+
+def test_rate_limited_without_usable_reading_exits() -> None:
+    out, err, _ = run(since=T1 + timedelta(seconds=1), now=T1 + timedelta(minutes=1), fetch=rate_limited)
+    assert "no cached reading serves" in err, err
+    assert out == "", out
+
+
+def test_refetches_once_the_window_resets() -> None:
+    # read 10 min and 1 min before reset, now 1 min after: by interval alone, >99% covered
+    last_minutes = ((RESETS_AT - timedelta(minutes=10), 1.6), (RESETS_AT - timedelta(minutes=1), 1.7))
+    try:
+        run(since=None, now=RESETS_AT + timedelta(minutes=1), fetch=refuse_fetch, history=last_minutes)
+    except Fetched:
+        return
+    raise AssertionError("expected a fetch")
+
+
+def test_baseline_may_precede_since_by_a_fraction_of_the_interval() -> None:
+    # T0 is 3 min before --since, T1 7 min after; 57 min measured allows 11 min of leak
+    out, err, _ = run(since=T0 + timedelta(minutes=3), now=T0 + timedelta(hours=1), fetch=fetch_ok)
+    assert "from 1.6%" in out and "3 min before --since" in out, (out, err)
+
+
+def test_baseline_never_precedes_since_by_more_than_that_fraction() -> None:
+    # same readings, but 8 min measured allows only 1.6 min of leak: T0 is out
+    out, err, _ = run(since=T0 + timedelta(minutes=3), now=T1 + timedelta(minutes=1), fetch=fetch_ok)
+    assert "from 1.7%" in out, (out, err)
+
+
+def test_rate_shows_quantization_uncertainty() -> None:
+    # 0.1% resolution over T0 - 3h .. T1: 0.1 / (3h10m) = 0.0316 %/hr
+    out, err, _ = run(since=None, now=T1 + timedelta(minutes=1), fetch=refuse_fetch)
+    assert "±0.0316" in out, (out, err)
+
+
+def test_too_short_interval_withholds_projection() -> None:
+    # one 0.1% step in 8 seconds is ±45 %/hr of noise, far above the ~0.6 %/hr pace
+    seconds_apart = ((T0, 1.6), (T0 + timedelta(seconds=7), 1.7))
+    out, err, _ = run(since=T0, now=T0 + timedelta(seconds=8), fetch=fetch_ok, history=seconds_apart)
+    assert "too short" in out, (out, err)
+    assert "projected at reset:" not in out, out
+
+
+def main() -> None:
+    sys.dont_write_bytecode = True
+    tests = [f for name, f in globals().items() if name.startswith("test_")]
+    failures = 0
+    for test in tests:
+        try:
+            test()
+        except Exception as e:  # a crash fails this test, not the run
+            failures += 1
+            print(f"not ok - {test.__name__}: {e!r}")
+        else:
+            print(f"ok - {test.__name__}")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

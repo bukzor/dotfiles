@@ -165,6 +165,14 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       `~/.local/share/alternatives/README.md`, which lists `vi/`, `gzip/`,
       `npm/` packages that don't exist (only `cc-toolchain/` does).
 
+- [ ] `claude-usage-rate`: print the projection's uncertainty too
+      (rate ± × remaining hours; ±38 points for weekly at 0.23 %/hr over
+      165h). Offered 2026-12-13, not yet ruled on.
+- [ ] Local incremental `redo test` reuses a stale `bin/tests.checked`:
+      `default.checked.do` depends only on the `_check.sh` and `assert.sh`,
+      not on `bin/tests/*` or the scripts they test. CI (fresh checkout) is
+      unaffected; locally, `do -c test` forces it.
+
 ## Later
 
 We haven't (yet) decided where to place these in the task queue.
@@ -189,3 +197,7 @@ Please read and consider slotting them.
       `~/.local/state/nvim/lsp.log` read for that moment. Last seen
       2026-11-20 in my-own-shadertoy; five `:LspRestart`s in one nvim didn't
       clear it but a new nvim did, so the stale state lives in nvim, not tsc.
+- [ ] `claude-usage-rate`: sample on a schedule (~10 min, about one 0.1%
+      step at current pace) so `--since` baselines land near any moment.
+      Bounded by the usage API's 429 rate limit; readings are already
+      written at full fidelity, only their density can improve.

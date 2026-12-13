@@ -6,3 +6,8 @@ __pycache__/
 
 # but re-ignore scratch (cf. **/trash/ in ~/.gitignore)
 trash/
+
+# but re-ignore redo pass certificates (cf. ~/.gitignore)
+*.checked
+*.tested
+*.did
