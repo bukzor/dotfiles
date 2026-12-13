@@ -122,4 +122,4 @@ output looks like — not the mechanism (the body shows that; restating it rots)
 Canonical Python project template: https://github.com/bukzor/template.python-project/copier-template/
 Local checkout: `~/repo/github.com/bukzor/template.python-project/copier-template/`
 
-New Python projects under `github.com/bukzor/` should be based on or aligned with this template's conventions (pyright strict, pytest, pre-commit, etc.).
+New Python projects under `github.com/bukzor/` should be based on or aligned with this template's conventions (basedpyright `all`, pytest, pre-commit, direnv-loaded CI, etc.).
