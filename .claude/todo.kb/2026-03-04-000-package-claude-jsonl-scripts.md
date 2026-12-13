@@ -35,8 +35,7 @@ whole `bukzor.claude` library out of `~/bin` + `~/lib/pythonpath` into
 `bukzor-tools/packages/claude-code-archeology` (bukzor-tools commit
 f6c2700; dotfiles f155f32).
 
-Still loose in `~/bin`: `claude-jsonl-display` (714 lines of stdlib
-Python, untested), and the thin `claude-jsonl-{cwd,path,to-log}`
+Still loose in `~/bin`: the thin `claude-jsonl-{cwd,path,to-log}`
 wrappers. `claude-jsonl-display` duplicates content-block walking that
 `claude_code_archeology.format_short` already does.
 
@@ -51,7 +50,9 @@ has an external consumer (git-localhost-store symlinks it).
       per package
 - [x] Add README with usage (bukzor-tools README table + SKILL.md)
 - [x] Add to package manager (`uv tool install bukzor-tools`)
-- [ ] Move `claude-jsonl-display` in as `claude_code_archeology.display`,
-      sharing `format_short`'s block walking; doctest it
+- [x] Move `claude-jsonl-display` in as `claude_code_archeology.display`
+      (2026-12-13; pyright strict, round-trip tests)
+- [ ] Share `format_short`'s block walking, and `records.py`'s record-type
+      knowledge (its `DROPPED`, `TITLE_KEYS`), with `display`
 - [ ] Fold `claude-jsonl-{cwd,path}` into that package (or into
       `claude-inventory` as flags) and delete the wrappers
