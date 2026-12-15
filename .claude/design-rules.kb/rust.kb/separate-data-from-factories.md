@@ -1,3 +1,9 @@
+---
+label: SEPARATE_DATA_FROM_FACTORIES
+standing: agent
+force: should
+---
+
 # Separate data from factories
 
 Don't put closures in data structs. Merging data and factory pulls `Box`,

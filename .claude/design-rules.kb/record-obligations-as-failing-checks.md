@@ -1,3 +1,9 @@
+---
+label: RECORD_OBLIGATIONS_AS_FAILING_CHECKS
+standing: agent
+force: should
+---
+
 # Record obligations as failing checks
 
 Work you have decided to do, and are not doing now, goes into something that

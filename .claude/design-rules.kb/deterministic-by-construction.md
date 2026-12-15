@@ -1,3 +1,9 @@
+---
+label: DETERMINISTIC_BY_CONSTRUCTION
+standing: agent
+force: should
+---
+
 # Deterministic by construction
 
 Output is a pure function of durable input. No hysteresis (memory of prior

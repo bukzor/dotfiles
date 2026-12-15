@@ -1,3 +1,9 @@
+---
+label: NAME_TYPES_BY_WHAT_THEY_REPRESENT
+standing: agent
+force: should
+---
+
 # Name types by what they represent
 
 Name types for what they represent in the domain, not what they "are" in the
@@ -11,7 +17,3 @@ vs `std::fs::File`).
 
 Don't preemptively avoid common names. `File`, `Error`, `Result` are fine —
 the package/module is part of the name. `beauty_salon::File` is unambiguous.
-
-## Source
-
-chatfs-fuser API design session, 2026-03-19.

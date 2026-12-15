@@ -27,12 +27,24 @@ def save_to_file(data, filename):
     with open(filename, 'w') as f:
         f.write(data)
 
-# Main - handles all I/O
+# A command: the work is a plain function named as the command (`order-totals`);
+# main only adapts it to the command line. Usage text is the docstring.
+"""Usage: order-totals < orders.jsonl
+
+Print each order's total, one JSON value per line.
+"""
+DOC = __doc__
+
+def order_totals(orders: Iterable[Order]) -> Iterator[Total]:
+    ...
+
 def main():
-    data = json.load(sys.stdin)
-    result = calculate_total(data)
-    print(json.dumps(result))
+    argparse.ArgumentParser(usage=DOC).parse_args()
+    for total in order_totals(json.loads(line) for line in sys.stdin):
+        sys.stdout.write(json.dumps(total) + "\n")
 ```
+
+Command rules: `~/.claude/design-rules.kb/cli.kb/`, `python.kb/`.
 
 ## Error Handling
 
@@ -51,6 +63,7 @@ def main():
 - No silent fallbacks or fail-soft for bugs
 - Tracebacks are optimal for debugging unexpected errors
 - Only catch specific, expected exceptions
+- A foreseen failure that is not a bug -- only the user can fix it -- raises `UserError`; `main` prints its message and exits with its status, no traceback
 
 Bad:
 ```python
@@ -103,6 +116,14 @@ output looks like — not the mechanism (the body shows that; restating it rots)
 - Only annotate return types when the return type is nontrivial or non-obvious
   - No `-> None` on test methods — pyright infers them
 - No code in `__init__.py`
+  - Where you want `package/__init__.py` to export things, put the exported
+    symbols in `package/package.py` instead: `import tea` becomes
+    `from tea import tea`. ([!@bukzor] 2026-12-04)
+  - `package/package.py` only re-exports the public interface; what it exports
+    is defined in better-factored modules beside it. ([!@bukzor] 2026-12-05)
+- Fields that hold the same value get exactly the same name, wherever they
+  appear (`Sent.number` and `Response.number`, not `Response.to`).
+  ([!@bukzor] 2026-12-04)
 - Use `types.py` for shared type definitions
 - Prefer explicit-relative imports (`from .types import ...`)
 - Prefer recursive structural types (`JsonValue`, `JsonObj`) over `Any` for JSON data — enforce narrowing at each access step

@@ -1,3 +1,9 @@
+---
+label: IMPL_TRAIT_NESTING_LIMITATION
+standing: agent
+force: should
+---
+
 # impl Trait can't nest inside Fn bounds (yet)
 
 **Known compiler limitation, not a design rule.**

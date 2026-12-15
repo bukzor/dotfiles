@@ -1,3 +1,9 @@
+---
+label: DESIGN_FOR_THE_PRIMARY_USE_CASE
+standing: agent
+force: should
+---
+
 # Design for the primary use case
 
 Before designing an API, ask: why does someone reach for this tool at all?
@@ -21,9 +27,3 @@ first.
 
 If your simplest example doesn't demonstrate the tool's reason for existing,
 you've designed for the degenerate case.
-
-## Source
-
-chatfs-fuser API design session, 2026-03-19. The initial API had static files
-as the simplest example and closures as the "dynamic" variant. Inverted after
-asking: "why would someone use a FUSE filesystem for static files?"

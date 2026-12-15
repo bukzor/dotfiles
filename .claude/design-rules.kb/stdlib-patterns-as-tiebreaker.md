@@ -1,3 +1,9 @@
+---
+label: STDLIB_PATTERNS_AS_TIEBREAKER
+standing: agent
+force: should
+---
+
 # Use stdlib patterns as tiebreakers
 
 When choosing between equivalent API shapes, look at how the language's standard
@@ -18,7 +24,3 @@ idiomatic.
 - Reduces learning curve — users already know the pattern
 - Avoids inventing novel API shapes when a proven one exists
 - Settles "taste" debates with evidence instead of opinion
-
-## Source
-
-chatfs-fuser API design session, 2026-03-19.

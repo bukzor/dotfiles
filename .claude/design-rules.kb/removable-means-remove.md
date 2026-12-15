@@ -1,3 +1,9 @@
+---
+label: REMOVABLE_MEANS_REMOVE
+standing: agent
+force: should
+---
+
 # Removable means remove
 
 If a subsystem, format, flag, or abstraction can be removed without harming

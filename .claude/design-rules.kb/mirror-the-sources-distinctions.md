@@ -1,3 +1,9 @@
+---
+label: MIRROR_THE_SOURCES_DISTINCTIONS
+standing: agent
+force: should
+---
+
 # Mirror the source's distinctions — no more, no fewer
 
 Whatever owns the domain — the data, the engine, the protocol, the business —

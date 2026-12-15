@@ -1,3 +1,9 @@
+---
+label: STATE_WHICH_VERDICTS_ARE_SOUND
+standing: agent
+force: should
+---
+
 # State which verdicts are sound
 
 A check that approximates its predicate must say, in its own docstring, which

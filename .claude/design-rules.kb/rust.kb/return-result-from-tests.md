@@ -1,3 +1,9 @@
+---
+label: RETURN_RESULT_FROM_TESTS
+standing: agent
+force: should
+---
+
 # Return Result from test functions
 
 Return `Result` instead of `.unwrap()`. Uses `?` — same as production code.

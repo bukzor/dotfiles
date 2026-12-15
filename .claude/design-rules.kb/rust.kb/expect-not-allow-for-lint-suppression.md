@@ -1,3 +1,9 @@
+---
+label: EXPECT_NOT_ALLOW_FOR_LINT_SUPPRESSION
+standing: agent
+force: should
+---
+
 # Use #[expect], not #[allow], for lint suppression
 
 `#[expect(lint)]` is self-cleaning: warns when the suppressed lint stops firing.

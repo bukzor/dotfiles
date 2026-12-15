@@ -1,3 +1,9 @@
+---
+label: BUILD_DIRECTORY_TARGETS_INTO_A_TMP_DIR
+standing: agent
+force: should
+---
+
 # Build directory targets into a tmp dir, then swap
 
 redo's `$3` atomic rename assumes a single file. A directory target needs the

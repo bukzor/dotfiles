@@ -1,3 +1,9 @@
+---
+label: USE_INTO_FOR_API_FLEXIBILITY
+standing: agent
+force: should
+---
+
 # Use Into<T> for API flexibility
 
 Bound on `Into<T>` rather than requiring `T` directly:

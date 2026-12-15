@@ -1,3 +1,9 @@
+---
+label: CORRECT_EVERY_TERM_OR_NONE
+standing: agent
+force: should
+---
+
 # Correct every term, or none
 
 A bias correction applied to one term of a comparison and not the other does not

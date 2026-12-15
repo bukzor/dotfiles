@@ -1,3 +1,9 @@
+---
+label: POLYMORPHIC_DISPATCH
+standing: agent
+force: should
+---
+
 # Polymorphic dispatch: simplification order
 
 Try in order, stop at first fit:
