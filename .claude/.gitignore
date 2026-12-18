@@ -22,6 +22,10 @@ jobs/
 tasks/
 telemetry/
 mcp-needs-auth-cache.json
+session-env/
+rm-guard/
+rename-requests/
+skills/.trash/
 
 # scratch, recoverable (see CLAUDE.md)
 trash/
