@@ -1,0 +1,3 @@
+#!/bin/sh
+# cronie's crond (setup/alpine/cron.sh), not busybox's.
+exec /usr/sbin/crond -n 2>&1

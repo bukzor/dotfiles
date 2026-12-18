@@ -15,6 +15,7 @@ brew 'tmux'
 brew 'wget'
 brew 'diffstat'
 brew 'rsync'
+brew 'logrotate'  # bin/logrotate-cron
 
 # unix super-handy
 brew 'direnv'
@@ -39,7 +40,7 @@ brew 'zsh-completions'
 
 # opensource prerequisites
 brew 'luarocks'  # required by several nvim plugins
-brew 'rustup-init'
+brew 'rustup'
 # tier 3: brew 'pnpm'
 # tier 4: brew 'gradle'
 # tier 4: brew 'opam'
