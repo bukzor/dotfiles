@@ -112,6 +112,12 @@ package/
 # recreated empty by `corepack use`; ~/package.json declares no dependencies
 /pnpm-lock.yaml
 
+# Personal files kept at ~, not configuration
+/willy-practice.txt
+/deadlock-levels.tsv
+# the deadlock-builds runit service's log and recovered snapshots
+/deadlock-builds-recovery/
+
 # Misc transient
 .sqlite_history
 *.tmp
