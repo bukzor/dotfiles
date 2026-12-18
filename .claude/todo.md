@@ -16,6 +16,11 @@ cost-benefit-sweh:
 
 Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 
+- [ ] buck-win10 crash investigation: open items live in
+      <https:sessions.kb/buck-win10.kb/wsl-crash.kb/wsl-crash-2026-12-07/todo.kb/>.
+      First: after the next overnight sleep, confirm the LHM guard heals on
+      resume (`fix-lhm-recorder.md`). No hardware/BIOS changes until a crash
+      is captured with sensor data (`root-cause.md`).
 - [ ] penguin, after pulling the 2026-12-18 monit split: `systemctl --user
       daemon-reload && systemctl --user restart monit`, then `monit -c
       ~/.config/monit/penguin.monitrc summary` lists root-filesystem,
