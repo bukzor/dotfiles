@@ -1,0 +1,8 @@
+## penguin (Crostini). Started by ~/.config/systemd/user/monit.service, which
+## picks this file by hostname (%H).
+include /home/bukzor/.config/monit/user-scoped.monitrc
+
+# include takes a glob(7) pattern; naming the directory alone is silently ignored.
+include /home/bukzor/.config/monit/linux.d/*.conf
+include /home/bukzor/.config/monit/btrfs-root.d/*.conf
+include /home/bukzor/.config/monit/crostini.d/*.conf

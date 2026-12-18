@@ -1,5 +1,7 @@
 #!/bin/bash
-# Raise a desktop notification, which cros-garcon forwards to the ChromeOS tray.
+# Raise a desktop notification: notify-send where a notification daemon runs
+# (penguin, where cros-garcon forwards it to the ChromeOS tray), else `alert`,
+# which reaches Windows from WSL.
 set -euo pipefail
 
 # monit runs exec'd programs with a minimal environment, so the session bus
@@ -8,4 +10,10 @@ export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=${XDG_RUN
 
 # MONIT_DESCRIPTION is set by monit for exec actions, and holds the specific
 # test result that fired.
-exec notify-send --app-name=health --urgency=critical -- "$*" "${MONIT_DESCRIPTION:-}"
+if command -v notify-send >/dev/null &&
+    notify-send --app-name=health --urgency=critical -- "$*" "${MONIT_DESCRIPTION:-}"; then
+  exit 0
+fi
+# The same minimal environment lacks ~/bin and WSL's Windows PATH.
+export PATH="$HOME/bin:$PATH:/mnt/c/Windows/System32/WindowsPowerShell/v1.0"
+exec alert "$*${MONIT_DESCRIPTION:+ -- $MONIT_DESCRIPTION}"

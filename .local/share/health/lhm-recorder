@@ -1,0 +1,39 @@
+#!/bin/bash
+# Health check, Nagios contract: 0 OK, 2 CRITICAL, 3 UNKNOWN.
+#
+# LibreHardwareMonitor on the Windows host logs every sensor once a second to
+# a daily CSV. On resume from sleep it can create the day's file with zero
+# sensor columns (upstream PR #2586), and the file stays that way for the rest
+# of the day. CRITICAL if the newest CSV is stale or its header has no sensor
+# identifiers. Healthy headers start ",/lpc/..."; poisoned ones start ",Time,".
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo "LHM UNKNOWN - check exited $error"
+  exit 3
+}
+trap onerror ERR
+
+DIR=/mnt/c/Users/worki/AppData/Local/Microsoft/WinGet/Packages/LibreHardwareMonitor.LibreHardwareMonitor_Microsoft.Winget.Source_8wekyb3d8bbwe
+MAX_AGE=120 # seconds; rows are 1 s apart
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+newest="$(ls -t "$DIR"/LibreHardwareMonitorLog-*.csv | head -n 1)"
+age=$(( $(date +%s) - $(stat -c %Y "$newest") ))
+header="$(head -c 2 "$newest")"
+
+if (( age > MAX_AGE )); then
+  echo "LHM CRITICAL - ${newest##*/} last written ${age}s ago"
+  exit 2
+fi
+if [[ "$header" != ",/" ]]; then
+  echo "LHM CRITICAL - ${newest##*/} has no sensor columns"
+  exit 2
+fi
+echo "LHM OK - ${newest##*/} written ${age}s ago"

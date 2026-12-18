@@ -2,11 +2,11 @@
 Description=Health checks and self-repair
 
 [Service]
-# git records only the executable bit, so a fresh clone leaves monitrc
+# git records only the executable bit, so a fresh clone leaves the control file
 # world-readable, and monit exits rather than read a control file above 0700.
-ExecStartPre=/usr/bin/chmod 0600 %h/.config/monit/monitrc
+ExecStartPre=/usr/bin/chmod 0600 %h/.config/monit/%H.monitrc
 ExecStartPre=/usr/bin/mkdir -p %h/.local/state/monit
-ExecStart=/usr/bin/monit -I -c %h/.config/monit/monitrc
+ExecStart=/usr/bin/monit -I -c %h/.config/monit/%H.monitrc
 Restart=always
 RestartSec=10
 

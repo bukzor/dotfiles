@@ -1,5 +1,7 @@
-## User-scoped monit. Started by ~/.config/systemd/user/monit.service.
-## Checks live in conf.d/; the programs they run live in ~/.local/share/health/.
+## Settings for monit run as the user, out of $HOME. Each host's control file,
+## <hostname>.monitrc, includes this and then the check groups that apply to
+## it, each directory named for what makes its checks apply. The programs the
+## checks run live in ~/.local/share/health/.
 
 # The start delay outlasts the "uptime < 2 minutes" test in earlyoom.conf, which
 # would otherwise fire on every boot against a legitimately fresh earlyoom.
@@ -15,6 +17,3 @@ set statefile /home/bukzor/.local/state/monit/state
 set httpd unixsocket /home/bukzor/.local/state/monit/sock
     permission 600
     allow localhost
-
-# include takes a glob(7) pattern; naming the directory alone is silently ignored.
-include /home/bukzor/.config/monit/conf.d/*.conf

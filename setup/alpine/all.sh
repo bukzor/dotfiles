@@ -22,3 +22,4 @@ fi
 brew bundle --file "$HOME/Brewfile"
 "$HERE"/runit.sh
 "$HERE"/cron.sh
+"$HERE"/monit.sh

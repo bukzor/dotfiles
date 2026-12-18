@@ -16,6 +16,11 @@ cost-benefit-sweh:
 
 Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 
+- [ ] penguin, after pulling the 2026-12-18 monit split: `systemctl --user
+      daemon-reload && systemctl --user restart monit`, then `monit -c
+      ~/.config/monit/penguin.monitrc summary` lists root-filesystem,
+      btrfs-unallocated, proc-readable, earlyoom, psi-oom-watch. The unit now
+      reads `%H.monitrc`; `monitrc` is gone.
 - [ ] <https:todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md> -- after
       the three `standing: open` rulings in `docs/dev/design.kb/intent-d.kb/`
 

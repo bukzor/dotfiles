@@ -1,0 +1,9 @@
+#!/bin/sh
+# monit, as the user (penguin runs it from ~/.config/systemd/user/monit.service).
+# git records only the executable bit, so a fresh clone leaves the control file
+# world-readable, and monit exits rather than read one above 0700.
+set -e
+export HOME=/home/bukzor
+chpst -u bukzor chmod 0600 "$HOME/.config/monit/$(hostname).monitrc"
+chpst -u bukzor mkdir -p "$HOME/.local/state/monit"
+exec chpst -u bukzor monit -I -c "$HOME/.config/monit/$(hostname).monitrc" 2>&1

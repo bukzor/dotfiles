@@ -1,0 +1,6 @@
+## buck-win10 (WSL Alpine, ext4 root). Started by ~/.config/runit/buck-win10/monit.
+include /home/bukzor/.config/monit/user-scoped.monitrc
+
+# include takes a glob(7) pattern; naming the directory alone is silently ignored.
+include /home/bukzor/.config/monit/linux.d/*.conf
+include /home/bukzor/.config/monit/wsl.d/*.conf
