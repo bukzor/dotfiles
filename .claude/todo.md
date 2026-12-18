@@ -55,8 +55,8 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [ ] Finish yaml-date-jsonschema's remaining follow-ups in `bukzor-agent-skills/llm-kb`: `finish-debolding-cleanup` (still ~40 bold instances across 8 files beyond `references/pattern-guide.md`, which is now fixed — not actually done despite earlier belief), `auto-migrate-scripts-for-kb-dirs`, `schema-migrate-string-pattern-to-date`
 - [ ] Resolve `todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md`'s D6 held-review items: `bin/CLAUDE.md` (deleted uncommitted by another session — restore or finish rename?), `claudesh`/`finder.sh`/`scratch/python/`/`empty/` triage, `.envrc`/`profile.env` review, `.claude/claude-alignment-2026-04-29.{jsonschema.yaml,kb/}` commit-or-trash — NOTE: `bin/colortest17x17*` and `.zsh_profile` (formerly listed here too) are resolved: colortest17x17 merged clean in reunify task 004 (2026-07-13, no stray variant found), `.zsh_profile` deleted on both branches by reunify task 005 (2026-07-12, dead debug artifact)
 - [ ] [todo.kb/2026-07-08-000-Reunify-dotfiles.md](todo.kb/2026-07-08-000-Reunify-dotfiles.md) — one lineage (2026-11-25): every host's `~` on main, origin holds `main` + `merged/*`, CI green. Open steps: `~/.claude/sessions.kb/buck-win10.kb/reunify-dotfiles-lineages.md`
-  - [ ] buck-win10: trash `dotfiles--svelte-crostini`
   - [ ] each host: `git -C ~ status` clean, once peers commit their work in `~`
+        (buck-win10's remainder, 2026-11-27: see the session entry's Open)
   - [ ] close the plan once the user is satisfied: record its commit range, `git rm -r` its kb
 - [ ] [todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md](todo.kb/2026-06-03-001-commit-accumulated-dotfiles-changes.md) — 009 carried penguin's uncommitted state onto main uncommitted; close this with the reunify plan (and the D6 items above)
 - [ ] buck-win10: trash the pnpm `claude` (`~/.local/share/pnpm/claude` + its package) once no session runs it; the native install in `~/.local/bin` replaces it (`installMethod: native`, reunify 006 [!DRAFT])
@@ -72,6 +72,25 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       `vk=0x5B`, CapsLock `vk=0xA0`); then delete
       `C:\Users\worki\OneDrive\Desktop\scancode.reg` (backup:
       `~/trash/2026-11-29-keyboard-layout.before.reg`)
+- [ ] Track Alpine's packages: `/etc/apk/world` (109 entries on buck-win10)
+      is declared nowhere in the dotfiles, only as scattered `apk add` lines
+      in `setup/alpine/`. Candidate: a tracked list that `setup/alpine/all.sh`
+      feeds to `apk add`, as `setup/debian/apt.list` does for apt.
+- [ ] `setup/alpine/all.sh` has not been run end to end: its `homebrew.sh`
+      leg runs `brew update` and `brew doctor` (which may exit non-zero on
+      warnings), and `brew bundle` applies the whole Brewfile. The `runit.sh`
+      and `cron.sh` legs are in use on buck-win10.
+- [ ] Under apk's redo, every `.do` script gets `/usr/bin` ahead of `~/bin`:
+      redo prepends its own (realpath'd) directory to PATH
+      (`/usr/lib/redo/env.py:99`), so the bare names there are the distro's
+      (`python` is `/usr/bin/python`, `git` skips `~/bin/git`).
+      `redo bin/python.checked` fails on it (5 assertions; the same check
+      passes run directly). Candidate: install redo where its directory
+      holds nothing else. Owner's ruling on the fix.
+- [ ] buck-win10: two `uv`s and two `rustup`s answer on PATH. Homebrew's uv
+      0.13.10 shadows apk's 0.10.2, and UV_OWNS doesn't say which is meant;
+      `~/.cargo/bin/rustup` shadows the Brewfile's `rustup`. Choose one owner
+      per name and remove the other.
 - [ ] `setup/alpine/wsl.sh` writes a `wsl.conf` with no `[boot]` runsvdir command, so a freshly provisioned distro never starts runit
 - [ ] Build versioned `~/.terminfo` into the dotfiles repo
   - [ ] Decide repo layout (track `.tinfo` source vs. compiled `~/.terminfo/t/*` blob; symlink vs. deploy step)
@@ -131,6 +150,8 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       restart) — fixed by polling the same status files from tmux's
       status-right instead; see
       `docs/dev/adr/2026-09-10-001-tmux-status-bar-cron-alerting.md`.
+- [ ] <https:todo.kb/2026-11-24-000-WSL-disk-layout.md> -- cap Alpine's vhdx
+      so a full disk can't crash Windows; send cold data to D:
 - [ ] Alpine homebrew follow-ups (buck-win10, 2026-11-23; brew now runs under
       `~/prefix/homebrew-ruby`, see `setup/alpine/homebrew-ruby.sh`):
   - [ ] On or after 2027-02-23, delete the two `delete-by` directories:
