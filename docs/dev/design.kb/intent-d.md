@@ -15,13 +15,14 @@ non-claim-tokens:
   - EDITOR
   - TERM
   - HOME
-stale-when: "`~/.config/sh` has a directory the six words above cannot name, or a leg name outside LEG_VOCAB"
+stale-when: "`~/.config/intent.d` has a directory the six words above cannot name, or a leg name outside LEG_VOCAB"
 ---
 
-# intent.d -- the interactive shell environment, organized by intent
+# intent.d -- the interactive environment, organized by intent
 
-`~/.config/sh` is loaded as a tree of **intents** (directories, one per
-behavior of the environment), each expressed by **legs** (files whose
+`~/.config/intent.d` is applied as a tree of **intents** (directories, one
+per behavior of the interactive environment: shells, tmux, nvim, the
+Windows desktop), each expressed by **legs** (files whose
 names are the **contexts** they apply in), ordered by **prerequisite**
 (`Y requires X`), spelled either by nesting or by **rank** (a numeric
 prefix), with the **root** intent (`functions.d/`) sourced by the entry

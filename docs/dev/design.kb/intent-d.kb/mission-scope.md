@@ -1,17 +1,19 @@
 ---
 label: MISSION_SCOPE
-standing: open
+standing: user
 why:
   - mission.md
   - components.kb/tree-home.md
   - architecture.kb/registry-leg.md
+authority:
+  address: 5a4f2003
+  words: "yes all interactive; as apparent from windows-keybinds.reg and nvim (WSL) work"
+  about: whether MISSION widens from the shell environment
 ---
 
-# Does MISSION widen from the shell environment to the whole environment?
+# MISSION covers the whole interactive environment
 
-MISSION (user-ruled) speaks of "the shell environment's configuration";
-TREE_HOME and REG_LEG (also user-ruled) put tmux, nvim, and Windows
-registry legs in the same tree. Either the mission widens to the
-environment's configuration, or non-shell legs are a tolerated
-extension. Settles the wording of MISSION and of `../intent-d.md`'s
-title and stale-when, which name the shell and `~/.config/sh`.
+Every surface the owner works at interactively is in scope: the shells,
+tmux, nvim, and the Windows desktop (keybinds, Explorer's file
+associations). Non-shell legs are members of the tree, not a tolerated
+extension.

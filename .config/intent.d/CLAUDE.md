@@ -1,4 +1,4 @@
-# intent.d -- the environment, organized by intent
+# intent.d -- the interactive environment, organized by intent
 
 > [!DRAFT] agent-authored 2026-11-29, vetoable.
 
