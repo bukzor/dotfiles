@@ -9,3 +9,7 @@
 # line, so that list lives in bin/pnpm-upgrade-g.
 globalBinDir: ${HOME}/prefix/pnpm/bin
 globalDir: ${HOME}/prefix/pnpm/global
+globalPackagesConfig:
+  permissions:
+    bun:
+      build: true
