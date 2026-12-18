@@ -87,6 +87,10 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       `redo bin/python.checked` fails on it (5 assertions; the same check
       passes run directly). Candidate: install redo where its directory
       holds nothing else. Owner's ruling on the fix.
+- [ ] `bin/python_check.sh` (committed 711b5ab as found) declares no
+      dependency: its subject is machine state, so the 2026-12-13 [!DRAFT]
+      in `default.checked.do` says it should `redo-always`. A bare call breaks
+      running it directly, which the item above relies on.
 - [ ] buck-win10: two `uv`s and two `rustup`s answer on PATH. Homebrew's uv
       0.13.10 shadows apk's 0.10.2, and UV_OWNS doesn't say which is meant;
       `~/.cargo/bin/rustup` shadows the Brewfile's `rustup`. Choose one owner
