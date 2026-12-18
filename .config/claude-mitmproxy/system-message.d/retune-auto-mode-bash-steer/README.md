@@ -1,3 +1,13 @@
+# Retune the auto-mode bash-first steer -- SUNSET (2026-12-18)
+
+Upstream removed the steer at v2.1.352 (sonnet-5-5, incident `b4cd45f4e90a`):
+the "While auto mode is active:" heading now carries the approval-question and
+stop-only-your-own-programs items and no bash-first line. The patch was only a
+deletion, so it is now `upstream-removed.bool`: `match.d/{strict,relaxed}.md`
+are the heading plus each arm that used to ship, and a hit means upstream put
+the steer back (`matched-despite-upstream-removed`). Everything below describes
+the live patch as it was.
+
 # Retune the auto-mode bash-first steer
 
 Claude Code injects a steer into a `role: "system"` message whenever the
