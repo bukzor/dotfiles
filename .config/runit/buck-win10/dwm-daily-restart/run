@@ -2,8 +2,8 @@
 # runit service: restart dwm.exe once it is a day old, but only while VRAM is
 # uncontended. DWM leaks ~100-200 MB VRAM/day on the RX 5600 XT; restarting it
 # idle is a one-second black flash, but restarting it while a game fills VRAM
-# hung the GPU on 2026-11-18 (~/.claude/sessions.kb/buck-win10.kb/
-# deadlock-game-crashes.kb/deadlock-crash-2026-11-18/). The kill itself is the
+# hung the GPU on 2026-11-18 (~/claude/pc-forensics/incidents.kb/
+# 2026-11-18-gpu-hang-after-deadlock-crash/). The kill itself is the
 # elevated Windows task from ./install-windows-task; WSL can't kill dwm.exe.
 set -euo pipefail
 exec >>/home/bukzor/.local/state/dwm-daily-restart.log 2>&1

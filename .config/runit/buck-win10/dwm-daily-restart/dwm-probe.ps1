@@ -1,7 +1,7 @@
 # Prints "<dwm age, minutes> <dwm VRAM, MB> <everyone else's VRAM, MB>".
 # Readable non-elevated: Get-Process hides dwm's StartTime, CIM doesn't.
 # VRAM is per-process dedicated usage; the adapter-level counter disagrees
-# with it (~/claude/windows-forensics/papercuts.kb/vram-counters-disagree.md).
+# with it (~/claude/pc-forensics/papercuts.kb/vram-counters-disagree.md).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # else CLIXML progress spam on stderr
 $dwm = Get-CimInstance Win32_Process -Filter "Name='dwm.exe'" |

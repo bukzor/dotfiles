@@ -6,7 +6,7 @@ CLAUDE.md files, all files of some content shape) for instances of some
 artifact type.
 
 **Don't write a new script.** `bukzor-homedir-archeology`
-(`~/claude/homedir-archeology/`, package `bukzor_homedir_archeology`) is a
+(`~/repo/github.com/bukzor/2026-05-19--task-archeology/`, package `bukzor_homedir_archeology`) is a
 real Python package + CLI: `bukzor_homedir_archeology.survey.find()` owns
 the noise-pruning logic (`trash/`, `node_modules/`, venvs, build caches,
 `.claude/{file-history,plugins,shell-snapshots,paste-cache,cache,
@@ -14,7 +14,7 @@ projects}`, etc.) in exactly one place, and takes your match test as
 `find` primaries:
 
 ```sh
-cd ~/claude/homedir-archeology
+cd ~/repo/github.com/bukzor/2026-05-19--task-archeology
 uv run bukzor-homedir-archeology find -iname '*.jsonschema.*' -or -iname '*.schema.json'
 uv run bukzor-homedir-archeology survey --days 20
 uv run bukzor-homedir-archeology jsonschemas
