@@ -33,6 +33,10 @@ if (( DEBUG > 0 )); then
   set -x
 fi
 
+case "${1:-}" in
+  -h | --help) usage ;;
+esac
+
 force=0
 if [[ "${1:-}" == --force ]]; then
   force=1
@@ -41,6 +45,7 @@ fi
 
 name="${1:-}"
 test -n "$name" || usage
+[[ "$name" != -* ]] || usage  # a mistyped flag, not a name
 shift
 
 session="${1:-${CLAUDE_CODE_SESSION_ID:-}}"
