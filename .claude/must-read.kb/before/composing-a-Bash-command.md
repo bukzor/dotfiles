@@ -17,3 +17,9 @@ with headers in one command — `tail -n +1 -- f1 f2`.
 - Prefer GNU `parallel` over `run_in_background`: blocks once, labeled output,
   fail-fast — `parallel --tag --halt now,fail=1 ::: 'cmd1' 'cmd2'`. Reserve
   `run_in_background` for truly async work checked much later.
+- Stdin is the rest of your script: the command arrives as a heredoc. Any
+  command that reads stdin (`claude -p`, `ssh`, `python -`) eats the lines
+  after it and may run them. Give it `</dev/null`.
+
+  > [!DRAFT] agent-authored 2026-12-21, vetoable -- a `claude -p` test read
+  > the rest of its Bash() script as its prompt and executed it.
