@@ -1,0 +1,33 @@
+#!/bin/bash
+# Health check, Nagios contract: 0 OK, 2 CRITICAL, 3 UNKNOWN.
+#
+# The Windows data collector set "crash-recorder-perf" (logman, SYSTEM) logs
+# per-CPU DPC/interrupt time, GPU engine use and disk latency once a second, so
+# that a live hang shows what blocked (~/claude/pc-forensics/
+# incidents.kb/2026-12-19-unresponsive-stall/). CRITICAL if no .blg was written lately.
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo "PERF UNKNOWN - check exited $error"
+  exit 3
+}
+trap onerror ERR
+
+DIR=/mnt/c/ProgramData/crash-recorder
+MAX_AGE=120 # seconds; samples are 1 s apart, buffered by logman
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+newest="$(ls -t "$DIR"/perf*.blg | head -n 1)"
+age=$(( $(date +%s) - $(stat -c %Y "$newest") ))
+
+if (( age > MAX_AGE )); then
+  echo "PERF CRITICAL - ${newest##*/} last written ${age}s ago"
+  exit 2
+fi
+echo "PERF OK - ${newest##*/} written ${age}s ago"

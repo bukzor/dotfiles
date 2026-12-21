@@ -6,4 +6,9 @@ set -e
 export HOME=/home/bukzor
 chpst -u bukzor chmod 0600 "$HOME/.config/monit/$(hostname).monitrc"
 chpst -u bukzor mkdir -p "$HOME/.local/state/monit"
+# Under runsv any pidfile left here is stale. WSL boots hand out nearly the same
+# low PIDs every time, so a stale one often names a live process (2026-12-19:
+# root's `runsv crond`). monit then reports "awakened" and exits 0, and runsv
+# restarts it in a silent loop with no monitoring at all.
+rm -f "$HOME/.local/state/monit/pid"
 exec chpst -u bukzor monit -I -c "$HOME/.config/monit/$(hostname).monitrc" 2>&1
