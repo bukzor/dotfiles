@@ -48,21 +48,23 @@ freely, don't ask. Only the force variants consult the caution table in
 > (amends, fixups, squashes ahead), a push is churn: every later rewrite
 > costs a force-push.
 
-> [!@bukzor] 2026-12-21: to push past a dirty tree, run `git sync`. It
-> rebases onto upstream, pushes, and leaves staged, unstaged, and untracked
-> changes as they were. A commit titled `UNCOMMITTED:` is one of its
-> carriers: never push, amend, or build on it -- re-run `git sync`.
-> Design: `~/lib/git-sync/design.claims.md`.
+> [!@bukzor] 2026-12-21: to push past a dirty tree, run `git coop push
+> --rebase`. It rebases onto upstream, pushes, and leaves staged, unstaged,
+> and untracked changes as they were. A commit titled `UNCOMMITTED:` is one of
+> its carriers: never push, amend, or build on it -- re-run the command.
+> Design:
+> `~/repo/github.com/bukzor/git-partial.prototyping/docs/dev/sync.claims.md`.
 
-For commits, see `~/.claude/reference.kb/git/commit.md` — always use `git commit-staged`.
+For commits, see `~/.claude/reference.kb/git/commit.md` — always use `git coop commit`.
 
 ### Index Hygiene
 
 The index may contain staged changes unrelated to current work. Treat index modification as destructive.
 
 - Stage changes with `git add` before committing
-- Use `git commit-staged` to commit only staged changes at specific paths
-- Never use `git commit -- paths` - it commits from working copy, not the index
+- Use `git coop commit --staged` to commit only staged changes at specific paths
+- Never use plain `git commit`, even with paths: `git coop commit PATHS` refuses
+  to overwrite different content staged there
 
 ### Setting work aside
 

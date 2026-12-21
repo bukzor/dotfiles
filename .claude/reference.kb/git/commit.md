@@ -7,11 +7,12 @@ triggers:
 
 ### Tools
 
-Two local commands you must use for commits:
+Commit with **`git coop commit PATHS`**, never bare `git commit`:
 
-- **`git commit-staged`** — commits staged state at specified paths
-- **`git commit-files`** — stages from working tree, then commits (equivalent to
-  `git add` + `git commit-staged`)
+- `git coop commit PATHS` commits the working tree's content at those paths
+- `git coop commit --staged PATHS` commits what is staged there instead
+
+`git commit-files` and `git commit-staged` are aliases for these two.
 
 > Maintained at `~/repo/github.com/bukzor/git-partial.prototyping/`. Beta
 > quality.
@@ -19,15 +20,15 @@ Two local commands you must use for commits:
 ### Why
 
 In a polyrepo with parallel agents, the index contains staged changes from other
-work. Standard `git commit` would include those unrelated changes. These tools
-commit only specified paths, ignoring other staged state.
+work. Standard `git commit` would include those unrelated changes. This command
+commits only specified paths, ignoring other staged state.
 
-### General Case: git commit-staged
+### General Case: git coop commit --staged
 
 Commits whatever is staged at the specified paths:
 
 ```bash
-git commit-staged paths... -- -m "message"
+git coop commit --staged paths... -- -m "message"
 ```
 
 Works regardless of how changes got staged — by you, another agent, or prior
@@ -44,7 +45,7 @@ content presence — an added path prints `M`.
 **Dry-run first:**
 
 ```bash
-git commit-staged -n paths...
+git coop commit --staged -n paths...
 ```
 
 Arguments after `--` pass through to `git commit`:
@@ -53,21 +54,22 @@ Arguments after `--` pass through to `git commit`:
 - GPG signing (`-S`)
 - Commit hooks
 
-### Common Case: git commit-files
+### Common Case: git coop commit
 
 When you want to commit your working tree edits (the typical "I edited files,
 now commit them" workflow):
 
 ```bash
-git commit-files paths... -- -m "message"
+git coop commit paths... -- -m "message"
 ```
 
-Stages from working tree, then commits. Lists paths once instead of twice.
+Commits new, modified, and deleted files. It refuses where different content is
+staged at one of the paths, since that content would be lost.
 
 **Dry-run:**
 
 ```bash
-git commit-files -n paths...
+git coop commit -n paths...
 ```
 
 ### Inferring Commit Boundaries
@@ -120,8 +122,8 @@ push freely, don't ask. Only the force variants consult the table.
 authorship (`git log -1 --format='%an %ae'`) only when context is ambiguous
 (session start, unfamiliar repo, shared branch).
 
-Use `git commit-staged paths... -- --amend --no-edit` for the last commit,
-`git commit-staged paths... -- --fixup SHA` for older commits.
+Use `git coop commit --staged paths... -- --amend --no-edit` for the last commit,
+`git coop commit --staged paths... -- --fixup SHA` for older commits.
 
 > [!DRAFT] agent-authored 2026-09-03, vetoable — from an incident that day.
 >
@@ -142,7 +144,7 @@ double quotes substitute. `'"'"'` for a literal apostrophe. See
 
 ```bash
 bash <<'BASH'
-git -C <directory> commit-files \
+git -C <directory> coop commit \
   path/to/file1 \
   path/to/dir/ \
   -- \
@@ -194,7 +196,7 @@ If a commit accidentally includes staged files from the dirty index:
 
 ```bash
 git reset --soft HEAD^
-git commit-staged <intended-paths...> -- -C ORIG_HEAD
+git coop commit --staged <intended-paths...> -- -C ORIG_HEAD
 ```
 
 This preserves the original commit message while scoping to the correct paths.

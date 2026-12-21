@@ -83,6 +83,9 @@
     mt = mergetool
     wip = commit -m 'WIP' --no-verify
     co = checkout
+    # Old names, until agents' instructions stop using them.
+    commit-staged = coop commit --staged
+    commit-files = coop commit
     ci = commit
     s = status -s
     sha = !sh -exc 'git rev-parse ${1:-HEAD}' -
@@ -112,8 +115,8 @@
     required = true
 
 [hook "refuse-uncommitted"]
-    # ~/lib/git-sync/design.claims.md PUSH_REFUSAL
+    # `git coop hook --help`
     event = pre-push
-    command = git-sync pre-push
+    command = git coop hook pre-push
 
 # vim:sts=4:sw=4:et:

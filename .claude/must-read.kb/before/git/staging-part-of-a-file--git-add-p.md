@@ -29,7 +29,7 @@ awk '/^@@/{h++} h!=2' trash/staging.patch > trash/mine.patch   # drop hunk 2
 git apply --cached --recount --check trash/mine.patch
 git apply --cached --recount trash/mine.patch
 git diff --cached -- <path>                                    # read this back
-git commit-staged <path> -- -m '...'
+git coop commit --staged <path> -m '...'
 ```
 
 `h!=N` drops hunk N; `h<N`, `h==N` select other subsets. Edit the hunk bodies

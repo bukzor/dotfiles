@@ -16,12 +16,6 @@ cost-benefit-sweh:
 
 Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 
-- [ ] Retire the bash `git sync` prototype (`~/lib/git-sync/`, the
-      `~/bin/git-sync` symlink) once its Rust port installs under the same
-      name; the port and the retirement checklist are
-      `~/repo/github.com/bukzor/git-partial.prototyping/.claude/todo.d/2026-12-21-000-port-git-sync.md`.
-      Until then the prototype has the races in its ledger's Concurrency
-      section.
 - [ ] buck-win10 crash investigation: open items live in
       `~/claude/pc-forensics/.claude/todo.md`, which indexes each incident's
       `todo.kb/`. Next: the user's choice of setting
@@ -31,6 +25,10 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
       ~/.config/monit/penguin.monitrc summary` lists root-filesystem,
       btrfs-unallocated, proc-readable, earlyoom, psi-oom-watch. The unit now
       reads `%H.monitrc`; `monitrc` is gone.
+- [ ] penguin, before pulling the 2026-12-21 `git coop` change: `cargo install
+      --git https://github.com/bukzor/git-coop`, then `cargo uninstall
+      git-commit-staged`. The pre-push hook in `~/.gitconfig` now runs `git
+      coop`, so without it every push fails with "'coop' is not a git command".
 - [ ] <https:todo.kb/2026-09-22-000-migrate-config-sh-to-intent-d.md> -- after
       the three `standing: open` rulings in `docs/dev/design.kb/intent-d.kb/`
 

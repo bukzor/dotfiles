@@ -8,7 +8,7 @@ triggers:
 # Before committing
 
 Tooling, message format, history-rewriting policy, and recovery are authoritative
-in the required reference. Always commit via `git commit-staged` / `git commit-files`
+in the required reference. Always commit via `git coop commit [--staged]`
 with explicit paths — never bare `git commit`.
 
 ## Untracked files
