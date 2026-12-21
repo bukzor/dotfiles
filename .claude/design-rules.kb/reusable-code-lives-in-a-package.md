@@ -21,6 +21,13 @@ is exact (`packages/pypi/*`):
 
 A repo whose packages are all one ecosystem still gets the level.
 
+`packages/<ecosystem>/` holds package directories only. Tooling shared
+across an ecosystem's packages (pinned dev tools, lint settings, the test
+runner) lives at the repo root, as the root `pyproject.toml` holds Python's;
+where it is itself reusable code, it is a package like any other.
+
+> [!@bukzor] 2026-12-21: "I expected only directories at packages/*/*."
+
 The package's directory is its distribution name, and the distribution and
 import names match as closely as the ecosystem allows.
 

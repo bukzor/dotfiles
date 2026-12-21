@@ -14,7 +14,7 @@ calls reusable goes in `packages/psgallery/<Module>/`: `<Module>.psd1`
 `Import-Module`s the module by path; it never copies a function out of
 it, or out of another probe.
 
-Lint and test with `packages/psgallery/lint-and-test.ps1` (from WSL). It
+Lint and test with `./lint-and-test-powershell.ps1` at the repo root (from WSL). It
 fetches the Pester and PSScriptAnalyzer versions pinned in
 `packages/psgallery/requirements.psd1`; write tests for that Pester, not
 the inbox 3.4.
