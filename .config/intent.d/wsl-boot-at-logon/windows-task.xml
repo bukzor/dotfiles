@@ -1,0 +1,41 @@
+<!--
+  Boot the Alpine WSL VM at logon, so its runit services (/etc/wsl.conf's
+  [boot] command starts runsvdir) run without a terminal open.
+
+  Limited token: every service that calls a Windows program does so through
+  this wsl.exe's interop socket, /run/WSL/1_interop, which is mode 0777. A
+  highest-run-level task here made every service, and any WSL user who
+  borrowed the socket, a Windows admin with no UAC prompt
+  (~/claude/pc-forensics/environment.kb/privilege-model.md).
+  [!@bukzor] 2026-12-21: "we don't want runit to be admin ... at least, not
+  ambiently"
+
+  No user is named, so the leg fits any machine: ~/lib/wsl-only/
+  windows-task-apply.ps1 registers it as, and triggers it on the logon of,
+  whoever applies it.
+-->
+<Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Boots the Alpine WSL VM, and with it its runit services. Declared in ~/.config/intent.d/wsl-boot-at-logon/ (WSL).</Description>
+  </RegistrationInfo>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+  </Settings>
+  <Triggers>
+    <LogonTrigger />
+  </Triggers>
+  <Actions Context="Author">
+    <Exec>
+      <Command>wsl.exe</Command>
+      <Arguments>-d Alpine --exec /bin/true</Arguments>
+    </Exec>
+  </Actions>
+</Task>

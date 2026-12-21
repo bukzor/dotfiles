@@ -8,6 +8,9 @@ for the context that consumes it, from a closed list. Design:
 
 `~/bin/intent.d-apply` applies the tree. Live legs, and what applies them:
 
+- `windows-task.xml` -- each goes to `~/lib/wsl-only/windows-task-apply.ps1`,
+  unelevated (no prompt), and becomes the task `\intent.d\<intent>`. A leg
+  names no user; the applier fills in whoever applies it.
 - `windows.reg` -- every one goes to `~/bin/wsl-only/windows-reg-apply
   FILE...` in one call (elevated: one UAC prompt).
   A leg deletes the subtrees it owns before recreating them; in a key it

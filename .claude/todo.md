@@ -239,4 +239,4 @@ Please read and consider slotting them.
       step at current pace) so `--since` baselines land near any moment.
       Bounded by the usage API's 429 rate limit; readings are already
       written at full fidelity, only their density can improve.
-- [ ] Declare the `\WSL Alpine boot` logon task (`wsl.exe -d Alpine --exec /bin/true`, limited token) in dotfiles: it boots the VM whose runit services run, exists on no record, and was `HighestAvailable`, making every service ambiently admin (`~/claude/pc-forensics/environment.kb/privilege-model.md`)
+- [x] The WSL boot task is declared, limited: `~/.config/intent.d/wsl-boot-at-logon/windows-task.xml`, applied by `intent.d-apply` as `\intent.d\wsl-boot-at-logon` (2026-12-21). Its predecessor `\WSL Alpine boot` awaits an elevated delete

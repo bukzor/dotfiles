@@ -1,12 +1,22 @@
 #!/bin/bash
 # intent.d-apply -- apply ~/.config/intent.d to this machine.
-# The only leg applied so far is windows.reg: every one is imported, in a
-# single call (one UAC prompt). Registry changes some legs make take effect
-# only after a reboot; their comments say so.
+# Legs applied so far:
+#   windows-task.xml -- registered unelevated, as \intent.d\<intent>.
+#   windows.reg      -- every one imported in a single elevated call (one UAC
+#                       prompt). Registry changes some legs make take effect
+#                       only after a reboot; their comments say so.
 set -euo pipefail
 export DEBUG="${DEBUG:-0}"
 if (( DEBUG > 0 )); then
   set -x
+fi
+
+tasks=()
+while IFS= read -r -d '' leg; do
+  tasks+=("$(wslpath -w "$leg")")
+done < <(find "$HOME/.config/intent.d" -name windows-task.xml -print0)
+if (( ${#tasks[@]} )); then
+  pwsh "$HOME/lib/wsl-only/windows-task-apply.ps1" "${tasks[@]}"
 fi
 
 find "$HOME/.config/intent.d" -name windows.reg -print0 |
