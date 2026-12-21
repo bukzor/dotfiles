@@ -2,7 +2,7 @@
 # Health check, Nagios contract: 0 OK, 2 CRITICAL, 3 UNKNOWN.
 #
 # The Windows task crash-recorder-harvest (~/claude/pc-forensics/
-# environment.kb/recorders.md) runs 5 min after every boot and hourly. Each
+# environment.kb/recorders.md) runs 5 min after every logon and hourly. Each
 # run records the boot's configuration in config-history.jsonl and copies an
 # unexpected reboot's evidence into crashes/<boot>/ before the recorders prune
 # it (perf files last about 6 h). CRITICAL if, 20 min after boot, the current boot has no
@@ -19,16 +19,16 @@ onerror() {
 trap onerror ERR
 
 ROOT=/mnt/c/Users/worki/AppData/Local/crash-recorder
-GRACE=1200 # seconds after boot: the task waits 5 min, then may take a few
-# monit's environment has neither ~/bin (the powershell shim) nor Windows' PATH.
-POWERSHELL=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+GRACE=1200 # seconds after boot: autologon, the task's 5 min, then a few to run
+# monit's environment has neither ~/bin (the pwsh shim) nor Windows' PATH.
+PWSH=/mnt/c/Users/worki/AppData/Local/Microsoft/WindowsApps/pwsh.exe
 
 if (( DEBUG > 0 )); then
   set -x
 fi
 
 # "<boot, epoch seconds> <1 if Kernel-Power 41 was logged in its first 10 min>"
-read -r boot unexpected < <("$POWERSHELL" -NoProfile -Command '
+read -r boot unexpected < <("$PWSH" -NoProfile -NonInteractive -Command '
   $b = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
   $u = [bool](Get-WinEvent -ErrorAction Ignore -MaxEvents 1 -FilterHashtable @{
     LogName = "System"; ProviderName = "Microsoft-Windows-Kernel-Power"; Id = 41

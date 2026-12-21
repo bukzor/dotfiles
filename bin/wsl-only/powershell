@@ -1,26 +1,31 @@
 #!/bin/bash
-# powershell - Windows PowerShell (powershell.exe), from WSL.
+# powershell, pwsh - Windows PowerShell 5.1 (powershell.exe) or PowerShell 7
+# (pwsh.exe), from WSL. `pwsh` is a symlink to this file; the name it is
+# called by picks the exe.
 #
-# `powershell FILE [ARGS...]` runs a .ps1 file. This is also what a
-# `#!/usr/bin/env powershell` shebang runs.
+# `pwsh FILE [ARGS...]` runs a .ps1 file. This is also what a
+# `#!/usr/bin/env pwsh` shebang runs.
 #   - FILE is passed to -File as a Windows path. Windows PowerShell treats a
 #     bare first argument as a command, not a file.
+#   - For pwsh, that path names the WSL share as \\wsl$\, not
+#     \\wsl.localhost\: PowerShell 7 ignores the Windows zone map and puts
+#     any UNC host with a dot in the Internet zone, where RemoteSigned
+#     refuses an unsigned script.
 #   - A FILE that declares `#Requires -RunAsAdministrator` runs under
 #     sudo.exe (inline mode: one UAC prompt; output and exit code come back
 #     here).
-# Any other first argument goes to powershell.exe unchanged.
+# Any other first argument goes to the exe unchanged.
 #
 # In both cases:
 #   - stdin is detached unless it is a terminal. WSL interop forwards stdin
 #     to every Windows program, which consumes it whether or not it reads
 #     it, so inside a script fed to bash on stdin it would swallow the rest
-#     of that script. To pipe data into PowerShell, call powershell.exe
-#     directly.
+#     of that script. To pipe data into PowerShell, call the exe directly.
 #   - The working directory stays the caller's.
 #   - CRs are stripped when stdout isn't a terminal.
-#   - powershell.exe's exit code is returned.
+#   - The exe's exit code is returned.
 # No -NoProfile and no -ExecutionPolicy Bypass: no profile exists, and
-# \\wsl.localhost is in the Intranet zone
+# \\wsl.localhost is in the Intranet zone for Windows PowerShell
 # (~/.config/intent.d/wsl-share-in-intranet-zone/), so RemoteSigned runs
 # WSL scripts as local.
 set -euo pipefail
@@ -29,9 +34,14 @@ if (( DEBUG > 0 )); then
   set -x
 fi
 
-cmd=(powershell.exe "$@")
+exe="${0##*/}.exe"
+cmd=("$exe" "$@")
 if [[ -f "${1:-}" ]]; then
-  cmd=(powershell.exe -File "$(wslpath -w "$1")" "${@:2}")
+  file="$(wslpath -w "$1")"
+  if [[ "$exe" == pwsh.exe ]]; then
+    file="${file/#'\\wsl.localhost\'/'\\wsl$\'}"
+  fi
+  cmd=("$exe" -File "$file" "${@:2}")
   if grep -qiE '^[[:space:]]*#requires[[:space:]].*-RunAsAdministrator' "$1"; then
     cmd=(sudo.exe "${cmd[@]}")
   fi

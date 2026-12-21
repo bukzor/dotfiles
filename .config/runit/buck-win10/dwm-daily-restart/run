@@ -4,20 +4,24 @@
 # idle is a one-second black flash, but restarting it while a game fills VRAM
 # hung the GPU on 2026-11-18 (~/claude/pc-forensics/incidents.kb/
 # 2026-11-18-gpu-hang-after-deadlock-crash/). The kill itself is the
-# elevated Windows task from ./install-windows-task; WSL can't kill dwm.exe.
+# elevated Windows task dwm-restart, which pc-forensics' recorders/install.ps1
+# registers; WSL can't kill dwm.exe.
 set -euo pipefail
 exec >>/home/bukzor/.local/state/dwm-daily-restart.log 2>&1
 
-PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+PWSH=/mnt/c/Users/worki/AppData/Local/Microsoft/WindowsApps/pwsh.exe
 MAX_AGE_MIN=$((24 * 60))
 MAX_OTHER_MB=2048  # idle desktop ~400-900; Deadlock alone ~5000+
 INTERVAL=600
 MODULE=$(wslpath -w /home/bukzor/claude/pc-forensics/packages/psgallery/PcForensics/PcForensics.psd1)
+# PowerShell 7 refuses an unsigned module under \\wsl.localhost\ (a dotted
+# host is Internet zone to it); \\wsl$\ names the same share as intranet.
+MODULE=${MODULE/#'\\wsl.localhost\'/'\\wsl$\'}
 PROBE=$( { echo "Import-Module '$MODULE'"; cat dwm-probe.ps1; } |  # cwd: service dir
   iconv -f UTF-8 -t UTF-16LE | base64 -w0)
 
 log() { echo "$(date -Is) $*"; }
-probe() { chpst -u bukzor "$PS" -NoProfile -NonInteractive -EncodedCommand "$PROBE" | tr -d '\r'; }
+probe() { chpst -u bukzor "$PWSH" -NoProfile -NonInteractive -EncodedCommand "$PROBE" | tr -d '\r'; }
 
 while true; do
   if ! out=$(probe); then

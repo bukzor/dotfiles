@@ -57,3 +57,11 @@ dotted UNC host in the Internet zone, so RemoteSigned refuses an
 unsigned script or module under `\\wsl.localhost\`. Name the same file
 as `\\wsl$\...` (no dot) and it runs as intranet, still with no
 `-ExecutionPolicy Bypass`.
+
+> [!DRAFT] agent-authored 2026-12-21, vetoable. Tested that day.
+
+For PowerShell 7, use `pwsh` (`~/bin/wsl-only/pwsh`, the same shim by
+another name): `pwsh script.ps1`, or the shebang `#!/usr/bin/env pwsh`.
+It passes the script as `\\wsl$\...`. Code the script itself loads must
+use `$PSScriptRoot`, which is then `\\wsl$\` too; a path relative to the
+working directory is still `\\wsl.localhost\` and is refused.

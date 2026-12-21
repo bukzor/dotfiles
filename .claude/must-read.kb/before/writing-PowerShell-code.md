@@ -30,12 +30,12 @@ the inbox 3.4. A repo without the stub gets one, never a copy of the
 runner:
 
 ```powershell
-#!/usr/bin/env powershell
+#!/usr/bin/env pwsh
 Import-Module (Join-Path $PSScriptRoot '<relative path to bukzor-tools>\packages\psgallery\PSGalleryWorkspace') -Force
-Test-PSGalleryWorkspace -Path $PSScriptRoot -PowerShell 5.1
+Test-PSGalleryWorkspace -Path $PSScriptRoot
 ```
 
-`-PowerShell` names what the repo's code targets, `5.1` or `7`; the
-tests run there. Pins go in `requirements.psd1`, as `'[x.y.z]'` (exact)
+The tests run on PowerShell 7, the default target; `-PowerShell 5.1`
+targets Windows PowerShell instead, only with the Good Reason above. Pins go in `requirements.psd1`, as `'[x.y.z]'` (exact)
 or `'[x.y.z, ]'` (minimum); a bare `'x.y.z'` is exact, so the runner
 refuses it.
