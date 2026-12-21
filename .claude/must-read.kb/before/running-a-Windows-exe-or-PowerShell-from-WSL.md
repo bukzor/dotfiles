@@ -49,3 +49,11 @@ Don't add:
 
 Call `powershell.exe` directly only to pipe data into PowerShell, because
 the shim detaches any stdin that isn't a terminal.
+
+> [!DRAFT] agent-authored 2026-12-21, vetoable. Tested that day.
+
+PowerShell 7 (`pwsh.exe`) ignores the zone map above: it puts any
+dotted UNC host in the Internet zone, so RemoteSigned refuses an
+unsigned script or module under `\\wsl.localhost\`. Name the same file
+as `\\wsl$\...` (no dot) and it runs as intranet, still with no
+`-ExecutionPolicy Bypass`.

@@ -15,9 +15,9 @@ package is shaped for, published or not, so each tool's workspace glob
 is exact (`packages/pypi/*`):
 
 - `pypi/` -- a uv project, tests beside the code
-- `psgallery/` -- a manifest module (`.psd1` + `.psm1`), Pester tests
-  (the shared runner is pc-forensics' alone so far; a second repo starts
-  with `~/.claude/todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md`)
+- `psgallery/` -- a manifest module (`.psd1` + `.psm1`), Pester tests,
+  run by bukzor-tools' `PSGalleryWorkspace` through a root stub
+  (`../must-read.kb/before/writing-PowerShell-code.md`)
 - `npm/`, `crates/` -- a pnpm or cargo workspace member (names beyond `pypi`
   and `npm` are open: `~/.claude/open-questions.kb/ecosystem-directory-names.md`)
 
@@ -27,8 +27,10 @@ A repo whose packages are all one ecosystem still gets the level.
 across an ecosystem's packages (pinned dev tools, lint settings, the test
 runner) lives at the repo root, as the root `pyproject.toml` holds Python's;
 where it is itself reusable code, it is a package like any other.
-Only pc-forensics' `kb-check.sh` enforces this so far; a second repo
-that wants the check shares it (same todo as the runner), never copies it.
+pc-forensics' `kb-check.sh` enforces this, and bukzor-tools' pre-commit
+config does by two `language: fail` hooks; a third repo that wants the
+check shares one, never copies it
+(`~/.claude/todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md`).
 
 > [!@bukzor] 2026-12-21: "I expected only directories at packages/*/*."
 

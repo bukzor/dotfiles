@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: deferred
+status: done
 cost-benefit-sweh:
   timebox: 2
   benefit-2w:
@@ -32,3 +32,18 @@ copying the runner is the mistake. Fired from
 - The `packages/*/*` layout check moves out of pc-forensics' `kb-check.sh`
   to a shared command when a second repo (e.g. `~/claude/deadlock`) gets a
   check entry point.
+
+## Done (2026-12-21)
+
+The runner is bukzor-tools' `packages/psgallery/PSGalleryWorkspace`
+(`Test-PSGalleryWorkspace`); bukzor-tools and pc-forensics each keep a
+root stub and their own `requirements.psd1`. The planner's "dotfiles
+`PATH` script" lost to PACKAGE_HOME, as predicted above: the code is a
+package, and a repo imports it by checkout path. Each repo declares the
+PowerShell its code targets (`-PowerShell 5.1|7`). Plan:
+`~/.claude/plans/6701dad8-a6b2-4e95-b824-0eb88d6e4bdb-drafts/bukzor-tools-psgallery.md`.
+
+Still open: the layout check. bukzor-tools enforces it with two
+pre-commit `language: fail` hooks, pc-forensics with `kb-check.sh`; a
+third repo that wants it shares one of those rather than writing a
+third.
