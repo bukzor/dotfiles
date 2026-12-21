@@ -9,7 +9,10 @@
 - May it write anything -- files, commits, outward sends? Unsure counts as
   yes. Then a headful session:
   `tmux-spawn -n NAME -- claude -n NAME 'brief'`
-  (`../before/spawning-a-tmux-window.md`).
+  (`../before/spawning-a-tmux-window.md`). No tool result comes back: the
+  brief names the file the session reports in (`Skill(subagent-handoffs)`).
+
+  > [!DRAFT] agent-authored 2026-12-21, vetoable: the report-file sentence.
 - Read-only: in-process `Agent`, or headless `claude -p 'brief' </dev/null`.
 - A quick message to an earlier session: `claude-msg ID 'text'`. It refuses
   while that session runs: a `-p` turn into a live session lands on a side
