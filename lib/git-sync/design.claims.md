@@ -121,7 +121,62 @@ Opened 2026-12-21.
   guards -- unrelated files swept into published commits -- cannot occur
   here. -- authority: 2026-12-21, "agreed."
 
+## Concurrency
+
+* CONCURRENCY+ : git locks each command (`index.lock`, per-ref locks), never
+  a sequence, so between `git sync`'s steps another process can move HEAD or
+  the index. Paths found by reading the script, 2026-12-21:
+  * a reset decided on a stale HEAD: two syncs both see a carrier, one peels
+    it, and the other's `reset --soft HEAD^` drops a real commit from the
+    branch (reflog-recoverable). The one NO_LOSS breach found.
+  * a commit landing on the carriers buries them: restore skips, the push is
+    refused, and a re-run stacks new carriers above the real commit.
+  * staging made mid-sync by another process is reset away; its content
+    survives in the worktree.
+  * worktree edits mid-rebase: git's overwrite checks should stop the rebase
+    rather than clobber them (untested).
+* INDEX_LOCK! (todo) <- CONCURRENCY NO_LOSS LOCK_FACTS : `git sync` holds
+  `index.lock` from after the fetch until before the push, working through
+  that span on its own index via `GIT_INDEX_FILE`. Every index-writing git
+  command elsewhere -- `add`, `commit`, `commit-staged`, `commit-files`,
+  `rebase` -- fails fast meanwhile. Closes the first three paths.
+  -- authority: 2026-12-21, "yes"
+  * WORKING_INDEX_IS_THE_LOCK+ (todo) : the private index is `index.lock`
+    itself: copy `index` into it, point `GIT_INDEX_FILE` at it, install by
+    renaming it over `index` -- git's own lockfile protocol. Install runs on
+    every exit after acquisition, errors included, so a conflict stop hands
+    back the lock and the conflicted index. A hard kill leaves `index.lock`
+    holding the true index: `mv .git/index.lock .git/index` recovers it, and
+    deleting it (git's stock advice) loses only staging, since the content
+    is in the carriers.
+    * // supersedes the chat proposal of a separate private index plus
+      leftover-detection: one file, no leftover state
+  * ~~SYNC_FLOCK~~ : `flock` around the run. -- verdict: superseded by
+    INDEX_LOCK, which also excludes git processes other than `git sync`
+  * ~~CAS_RESET~~ : guard each reset with `update-ref <new> <old>`.
+    -- verdict: superseded; under the lock only ref-only plumbing moves HEAD
+* BURIED+ (todo) <- CONCURRENCY SELF_EXPLAINING : `git sync` refuses when a
+  carrier sits in `@{u}..HEAD` below a real commit, naming the commits.
+* LOCK_FACTS : with `index.lock` held, `git add`, `git commit`, and
+  `git commit-staged` fail at once; `git status` succeeds; `git update-ref`
+  and any command on another `GIT_INDEX_FILE` succeed; a rebase that
+  conflicts, is resolved, and continues runs entirely on an alternate index
+  under the held lock. -- certified(scratch experiment 2026-12-21, git
+  2.56.1; the port's tests re-certify it)
+* NO_WAIT+ : git fails rather than waits on `index.lock`, so a blocked agent
+  sees git's stock error and retries. -- agent's reading of git-config(1),
+  which offers timeouts for refs and packed-refs only; unverified
+
 ## Components
+
+* PORT! (todo) <- ONE_RULE+ INDEX_LOCK : `git sync` moves into
+  `~/repo/github.com/bukzor/git-partial.prototyping` as a Rust program, a
+  third `[[bin]]` of the `git-commit-staged` crate, reusing its `IndexLock`
+  (`lock.rs`), which already serves `commit-staged` the same way. This
+  ledger moves with it; `~/lib/git-sync/` and the `~/bin/git-sync` symlink go
+  once the binary installs under the same name. LAYOUT and ONE_FILE describe
+  the bash prototype until then. -- authority: 2026-12-21, "yes"; task: that
+  repo's `.claude/todo.d/2026-12-21-000-port-git-sync.md`
 
 * LAYOUT+ : `~/lib/git-sync/` holds `git-sync` (bash), its test
   `git-sync_test.sh`, and this ledger; `~/bin/git-sync` symlinks the script.
