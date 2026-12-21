@@ -211,6 +211,8 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 - [x] <https:todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md> — bukzor-tools' PSGalleryWorkspace (2026-12-21); layout-check sharing still open
 - [ ] <https:todo.kb/2026-12-21-000-intent-d-winget-leg.md> — below threshold; two design items owed
 
+- [ ] `bin/alert-wsl`: call `pwsh`, not Windows PowerShell 5.1 ("latest only", 2026-12-21)
+
 ## Later
 
 We haven't (yet) decided where to place these in the task queue.
