@@ -32,7 +32,7 @@ cost-benefit-sweh:
 Packaging is decided and half-executed: 2026-08-09 moved `claude-search`,
 `claude-inventory`, `claude-branch-list`, `claude-branch-extract` and the
 whole `bukzor.claude` library out of `~/bin` + `~/lib/pythonpath` into
-`bukzor-tools/packages/claude-code-archeology` (bukzor-tools commit
+`bukzor-tools/packages/claude-code-archeology` (now under `packages/pypi/`; bukzor-tools commit
 f6c2700; dotfiles f155f32).
 
 Still loose in `~/bin`: the thin `claude-jsonl-{cwd,path,to-log}`

@@ -423,7 +423,7 @@ def selfcal(sessions: Sequence[Session]) -> None:
 
 
 ARCHEOLOGY_LIB = (
-    Path.home() / "repo/github.com/bukzor/bukzor-tools/packages/claude-code-archeology/lib"
+    Path.home() / "repo/github.com/bukzor/bukzor-tools/packages/pypi/claude-code-archeology/lib"
 )
 
 
