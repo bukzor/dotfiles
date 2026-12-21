@@ -48,6 +48,12 @@ freely, don't ask. Only the force variants consult the caution table in
 > (amends, fixups, squashes ahead), a push is churn: every later rewrite
 > costs a force-push.
 
+> [!@bukzor] 2026-12-21: to push past a dirty tree, run `git sync`. It
+> rebases onto upstream, pushes, and leaves staged, unstaged, and untracked
+> changes as they were. A commit titled `UNCOMMITTED:` is one of its
+> carriers: never push, amend, or build on it -- re-run `git sync`.
+> Design: `~/lib/git-sync/design.claims.md`.
+
 For commits, see `~/.claude/reference.kb/git/commit.md` — always use `git commit-staged`.
 
 ### Index Hygiene

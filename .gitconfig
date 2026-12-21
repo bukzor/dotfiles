@@ -111,4 +111,9 @@
     process = git-lfs filter-process
     required = true
 
+[hook "refuse-uncommitted"]
+    # ~/lib/git-sync/design.claims.md PUSH_REFUSAL
+    event = pre-push
+    command = git-sync pre-push
+
 # vim:sts=4:sw=4:et:
