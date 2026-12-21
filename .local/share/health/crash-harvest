@@ -1,0 +1,76 @@
+#!/bin/bash
+# Health check, Nagios contract: 0 OK, 2 CRITICAL, 3 UNKNOWN.
+#
+# The Windows task crash-recorder-harvest (~/claude/pc-forensics/
+# environment.kb/recorders.md) runs 5 min after every boot and hourly. Each
+# run records the boot's configuration in config-history.jsonl and copies an
+# unexpected reboot's evidence into crashes/<boot>/ before the recorders prune
+# it (perf files last about 6 h). CRITICAL if, 20 min after boot, the current boot has no
+# config-history line, or it was unexpected and has no crash directory.
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo "HARVEST UNKNOWN - check exited $error"
+  exit 3
+}
+trap onerror ERR
+
+ROOT=/mnt/c/Users/worki/AppData/Local/crash-recorder
+GRACE=1200 # seconds after boot: the task waits 5 min, then may take a few
+# monit's environment has neither ~/bin (the powershell shim) nor Windows' PATH.
+POWERSHELL=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+# "<boot, epoch seconds> <1 if Kernel-Power 41 was logged in its first 10 min>"
+read -r boot unexpected < <("$POWERSHELL" -NoProfile -Command '
+  $b = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+  $u = [bool](Get-WinEvent -ErrorAction Ignore -MaxEvents 1 -FilterHashtable @{
+    LogName = "System"; ProviderName = "Microsoft-Windows-Kernel-Power"; Id = 41
+    StartTime = $b; EndTime = $b.AddMinutes(10) })
+  "{0} {1}" -f [DateTimeOffset]::new($b).ToUnixTimeSeconds(), [int]$u' </dev/null | tr -d '\r')
+
+if (( $(date +%s) - boot < GRACE )); then
+  echo "HARVEST OK - booted $(( ($(date +%s) - boot) / 60 )) min ago, within grace"
+  exit 0
+fi
+
+# Event 12, which the harvester keys on, and LastBootUpTime differ by seconds.
+near_boot() {
+  local t
+  t="$(date -d "$1" +%s)"
+  (( t - boot < 120 && boot - t < 120 ))
+}
+
+recorded=0
+while read -r stamp; do
+  if near_boot "$stamp"; then recorded=1; fi
+done < <(sed -n 's/^{"boot":"\([^"]*\)".*/\1/p' "$ROOT/config-history.jsonl")
+if (( ! recorded )); then
+  echo "HARVEST CRITICAL - boot $(date -d "@$boot" -Is) has no config-history line; is task crash-recorder-harvest installed?"
+  exit 2
+fi
+
+if (( unexpected )); then
+  harvested=0
+  shopt -u failglob
+  shopt -s nullglob # no harvests yet is a finding, not an error
+  for dir in "$ROOT"/crashes/*T*; do
+    name="${dir##*/}"
+    if [[ "$name" != *.partial ]] && near_boot "${name:0:10} ${name:11:2}:${name:13:2}:${name:15:2}"; then
+      harvested=1
+    fi
+  done
+  if (( ! harvested )); then
+    echo "HARVEST CRITICAL - unexpected boot $(date -d "@$boot" -Is) was not harvested"
+    exit 2
+  fi
+  echo "HARVEST OK - unexpected boot $(date -d "@$boot" -Is) harvested"
+  exit 0
+fi
+echo "HARVEST OK - boot $(date -d "@$boot" -Is) recorded"
