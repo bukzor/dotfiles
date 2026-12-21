@@ -7,6 +7,13 @@ line, including a quick probe or harvester. Running it is
 > [!DRAFT] agent-authored 2026-12-21, vetoable. Tested that day in
 > pc-forensics and bukzor-tools.
 
+Target PowerShell 7, the latest release (winget-managed `pwsh`), never
+Windows PowerShell 5.1 or an older 7.x line, unless a Good Reason is
+written down beside the code. 5.1 is deprecated (KB5137172).
+
+> [!@bukzor] 2026-12-21: "our own powershell policy is 'latest only',
+> unless/until there's some Good Reason we shouldn't".
+
 Before writing a function, look for it in the repo's
 `packages/psgallery/`. What `~/.claude/design-rules.kb/reusable-code-lives-in-a-package.md`
 calls reusable goes in `packages/psgallery/<Module>/`: `<Module>.psd1`
