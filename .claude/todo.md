@@ -16,6 +16,12 @@ cost-benefit-sweh:
 
 Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 
+- [ ] Retire the bash `git sync` prototype (`~/lib/git-sync/`, the
+      `~/bin/git-sync` symlink) once its Rust port installs under the same
+      name; the port and the retirement checklist are
+      `~/repo/github.com/bukzor/git-partial.prototyping/.claude/todo.d/2026-12-21-000-port-git-sync.md`.
+      Until then the prototype has the races in its ledger's Concurrency
+      section.
 - [ ] buck-win10 crash investigation: open items live in
       `~/claude/pc-forensics/.claude/todo.md`, which indexes each incident's
       `todo.kb/`. Next: the user's choice of setting
