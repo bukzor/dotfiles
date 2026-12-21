@@ -202,6 +202,7 @@ Scope: `~` generally. For `~/.claude` scope, see `~/.claude/.claude/todo.md`.
 
 - [ ] <https:todo.kb/2026-12-21-001-Ecosystem-directory-naming--then-migrate-chatfs-and-bukzor-tools.md> — bukzor-tools after the pc-forensics reorg; chatfs after the Rust name
 - [ ] <https:todo.kb/2026-12-21-002-Factor-the-language-agnostic-code-writing-policy--then-a-PowerShell-authoring-trigger.md>
+- [ ] <https:todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md> — deferred; fires when a second repo takes up packages/psgallery
 - [ ] <https:todo.kb/2026-12-21-000-intent-d-winget-leg.md> — below threshold; two design items owed
 
 ## Later

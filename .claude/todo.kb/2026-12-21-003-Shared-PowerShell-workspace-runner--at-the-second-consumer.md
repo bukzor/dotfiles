@@ -1,12 +1,22 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: deferred
+cost-benefit-sweh:
+  timebox: 2
+  benefit-2w:
+    "@value": 0.1
+    rationale: >-
+      One consumer today, so sharing saves nothing yet. The moment a second
+      repo takes up packages/psgallery, it is worth more than a copy, which
+      would fork the runner and its pins.
 ---
 
 # Shared PowerShell workspace runner, at the second consumer
 
-Promote when a second repo needs `lint-and-test-powershell.ps1` (today:
-pc-forensics only). Prior-art survey, 2026-12-21:
+**Trigger:** a repo other than pc-forensics creates `packages/psgallery/`,
+or any second repo wants `lint-and-test-powershell.ps1`. Do this first;
+copying the runner is the mistake. Fired from
+`../must-read.kb/before/writing-PowerShell-code.md` and the package rule. Prior-art survey, 2026-12-21:
 `~/.claude/plans/6701dad8-a6b2-4e95-b824-0eb88d6e4bdb-drafts/ps-workspace-prior-art.md`.
 
 - Mostly precedented: a pinned requirements file, a private tools directory

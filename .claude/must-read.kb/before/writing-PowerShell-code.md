@@ -16,5 +16,9 @@ it, or out of another probe.
 
 Lint and test with `./lint-and-test-powershell.ps1` at the repo root (from WSL). It
 fetches the Pester and PSScriptAnalyzer versions pinned in
-`packages/psgallery/requirements.psd1`; write tests for that Pester, not
+`requirements.psd1` at the repo root; write tests for that Pester, not
 the inbox 3.4.
+
+Only pc-forensics has this toolchain. In any other repo, do
+`~/.claude/todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md`
+first, rather than copying the runner.

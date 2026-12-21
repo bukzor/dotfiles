@@ -16,6 +16,8 @@ is exact (`packages/pypi/*`):
 
 - `pypi/` -- a uv project, tests beside the code
 - `psgallery/` -- a manifest module (`.psd1` + `.psm1`), Pester tests
+  (the shared runner is pc-forensics' alone so far; a second repo starts
+  with `~/.claude/todo.kb/2026-12-21-003-Shared-PowerShell-workspace-runner--at-the-second-consumer.md`)
 - `npm/`, `crates/` -- a pnpm or cargo workspace member (names beyond `pypi`
   and `npm` are open: `~/.claude/open-questions.kb/ecosystem-directory-names.md`)
 
@@ -25,6 +27,8 @@ A repo whose packages are all one ecosystem still gets the level.
 across an ecosystem's packages (pinned dev tools, lint settings, the test
 runner) lives at the repo root, as the root `pyproject.toml` holds Python's;
 where it is itself reusable code, it is a package like any other.
+Only pc-forensics' `kb-check.sh` enforces this so far; a second repo
+that wants the check shares it (same todo as the runner), never copies it.
 
 > [!@bukzor] 2026-12-21: "I expected only directories at packages/*/*."
 
