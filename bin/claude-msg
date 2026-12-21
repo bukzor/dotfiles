@@ -1,0 +1,69 @@
+#!/bin/bash
+set -euo pipefail
+shopt -s failglob
+export DEBUG="${DEBUG:-0}"
+
+onerror() {
+  error="$?"
+  echo >&2 "ERROR($error)"
+  exit "$error"
+}
+trap onerror ERR
+
+usage() {
+  cat >&2 <<'EOF'
+usage: claude-msg <session-id> <message> [claude-args...]
+
+Send one message to a Claude Code session that has exited, headlessly:
+  claude -p --resume <session-id> <message> [claude-args...]
+The reply prints on stdout; the session's history keeps the exchange, so a
+later interactive `claude --resume <session-id>` shows it.
+
+Refuses while the session is still running. Claude Code would accept the
+message, but write it as a side branch the running session never sees, and
+that drops out of its history once the session exits. Reach a running
+session with SendMessage instead (ListAgents names it).
+
+Liveness: a ~/.claude/sessions/<pid>.json naming the session, whose pid is
+alive with the same start time (procStart), so a reused pid doesn't count.
+EOF
+  exit 2
+}
+
+if (( DEBUG > 0 )); then
+  set -x
+fi
+
+case "${1:-}" in
+  -h | --help) usage ;;
+esac
+
+session="${1:-}"
+message="${2:-}"
+test -n "$session" || usage
+test -n "$message" || usage
+[[ "$session" != -* ]] || usage  # a mistyped flag, not a session id
+shift 2
+
+running_pid() {
+  local file pid start stat fields
+  { grep -rlF --include='*.json' "\"sessionId\":\"$session\"" ~/.claude/sessions ||
+      : 'no session file names it: headless sessions register none'; } |
+    while read -r file; do
+      read -r pid start < <(jq -r '"\(.pid) \(.procStart)"' "$file")
+      stat=$(cat "/proc/$pid/stat" 2>/dev/null) || continue  # pid gone
+      read -ra fields <<< "${stat##*) }"  # fields from 3 on; comm may hold spaces
+      if [[ "${fields[19]}" == "$start" ]]; then
+        echo "$pid"
+      fi
+    done
+}
+
+pid=$(running_pid)
+if [[ -n "$pid" ]]; then
+  echo >&2 "refusing: session $session is still running (pid $pid); use SendMessage"
+  exit 1
+fi
+
+set -x
+exec claude -p --resume "$session" "$message" "$@"

@@ -1,5 +1,26 @@
 # Delegation
 
+## Where it runs
+
+> [!@bukzor] 2026-12-21, sensatim: adopted this routing. Agents forecast
+> runtime, interaction and resumption badly, so the rule leans toward the
+> user's eyes. Agent teams stay off.
+
+- May it write anything -- files, commits, outward sends? Unsure counts as
+  yes. Then a headful session:
+  `tmux-spawn -n NAME -- claude -n NAME 'brief'`
+  (`../before/spawning-a-tmux-window.md`).
+- Read-only: in-process `Agent`, or headless `claude -p 'brief' </dev/null`.
+- A quick message to an earlier session: `claude-msg ID 'text'`. It refuses
+  while that session runs: a `-p` turn into a live session lands on a side
+  branch, and the session's history loses it. Reach a live one with
+  SendMessage.
+- A wrong pick costs little: a headless session resumes headful with
+  `claude --resume ID`.
+- Agent teams would add a `name` parameter, but a named spawn then becomes a
+  teammate whose result can be lost (anthropics/claude-code#71723, #88849,
+  #105258).
+
 ## Spawn
 
 - Pick the agent type whose description matches: difficulty tier × expected
