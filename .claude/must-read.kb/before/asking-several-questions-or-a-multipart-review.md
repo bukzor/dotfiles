@@ -36,6 +36,19 @@ left blocked on the user when it need not be is the mistake.
 > want agents to consider cost/benefit of 'waiting for you' or 'needs
 > your ruling' human-asks."
 
+So what silence does is always the agent's best current stipulation, kept
+improving as the work learns more; it is never "nothing happens" or the
+status quo. "The user did not weigh in" is not "the agent accepts the status
+quo". Work that is not yet worth doing is a todo with its cost and benefit
+written down: keep it in mind, and do it once it crosses the threshold.
+
+> [!@bukzor] 2026-12-21, sensatim (typos corrected): "I think you aren't separating the
+> concepts of 'user doesn't weigh in' and 'agent accepts status quo'. The
+> stay-silent option _should_ be a reflection of accepting agent-warranted
+> stipulations, as continually improved by you and your team."; "File such
+> things as todos, with well-considered cost and benefit. Keep it in mind as
+> we progress, it may become (or may already be) above threshold for action."
+
 ## Preconditions, not steps
 
 - **Artifact in hand.** A question about a thing is composed with the

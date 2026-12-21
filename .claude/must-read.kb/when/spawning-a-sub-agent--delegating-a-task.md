@@ -28,6 +28,14 @@
 - In doubt between neighbors? Prefer the higher tier over the longer
   runtime -- unless the work truly runs >30 min.
 - Spec every spawn: objective, output format, tools, boundaries.
+- Name it: the `description` is the only label the user sees for an agent
+  (no name parameter exists here, and their reports arrive from a bare id).
+  Make it a short kebab-case handle, `<role>-<target>`, unique among the
+  session's agents: `plan-pcf-reorg`, `impl-pcf-reorg`, `triage-memory`. A
+  rerun keeps the handle with a suffix (`plan-pcf-reorg-2`). Call each
+  agent by its handle when reporting to the user.
+
+  > [!DRAFT] agent-authored 2026-12-21, vetoable.
 - Give each agent its own directory and name it sole writer there. Never
   two agents on one file: the second write silently clobbers the first,
   and the loser is invisible until you diff. A resumed agent counts as a
@@ -45,6 +53,26 @@
   produce shallow, generic work.
 - Lookups: hand over the exact command. Investigations: hand over the
   question -- prescribed steps become dead weight when the premise is wrong.
+- Don't overspecify: leave the agent the calls it will have better context
+  for (a tool version, a format). When an agent's reasoning beats your
+  stipulation, adopt its answer under your own warrant; don't queue your own
+  spec for the user to overturn.
+
+  > [!@bukzor] 2026-12-21, sensatim: "Do not overspecify tasks. That was your
+  > mistake. Let agents have prerogative where they (will) have better
+  > context than yourself."; "don't micromanage, and revise your own
+  > stipulations at will, when given new evidence, including when you find a
+  > sub-agent has better context/reasoning on some matter."
+
+  > [!DRAFT] agent-authored 2026-12-21, vetoable; distilled from a pre-2026-05
+  > Claude memory file (a 2026-09-20 search that checked its four named
+  > leads and missed files one `find` would have shown).
+
+  For a search, require "enumerate every candidate under <root>, then
+  evaluate", and list known leads after it as accelerants: listed leads
+  otherwise become the whole scope. The inventory is the agent's
+  deliverable, not yours to supply. Distrust a negative that comes back
+  early in its timebox; check the enumeration before accepting it.
 - Never delegate understanding: "based on your findings, fix it" pushes
   synthesis onto the agent. Prove you understood -- file paths, line
   numbers, what specifically to change.
