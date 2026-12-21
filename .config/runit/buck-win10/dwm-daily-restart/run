@@ -21,6 +21,11 @@ PROBE=$( { echo "Import-Module '$MODULE'"; cat dwm-probe.ps1; } |  # cwd: servic
   iconv -f UTF-8 -t UTF-16LE | base64 -w0)
 
 log() { echo "$(date -Is) $*"; }
+# The task's own log, C:\ProgramData\crash-recorder\dwm-restart.log, says why.
+task_result() {
+  chpst -u bukzor /mnt/c/Windows/System32/schtasks.exe /query /tn dwm-restart /v /fo list |
+    tr -d '\r' | sed -n 's/^Last Result: *//p'
+}
 probe() { chpst -u bukzor "$PWSH" -NoProfile -NonInteractive -EncodedCommand "$PROBE" | tr -d '\r'; }
 
 while true; do
@@ -35,7 +40,7 @@ while true; do
         log "restarting: dwm age=${age}m dwm=${dwm}MB others=${other}MB"
         chpst -u bukzor /mnt/c/Windows/System32/schtasks.exe /run /tn dwm-restart
         sleep 15
-        log "after: $(probe)"
+        log "after: $(probe) task-result=$(task_result)"
       fi
     fi
   fi
