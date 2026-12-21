@@ -1,0 +1,16 @@
+$schema: "skill://llm-kb/jsonschema/dialect.jsonschema.yaml"
+description: An agent's decision, or question, that awaits the user's ruling.
+type: object
+additionalProperties: false
+required: [species, raised]
+properties:
+  species:
+    description: |
+      What silence does. `veto`: the agent chose, and the choice stands
+      unless overruled. `question`: no default; the work it gates waits.
+    enum: [veto, question]
+  raised:
+    type: date
+  default:
+    description: For a veto, the choice in force; for a question, omitted.
+    type: string

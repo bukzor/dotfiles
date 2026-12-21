@@ -88,3 +88,7 @@ Source of record for the reasoning behind every value/decision is the
 extract and reference. The repo-specific next-actions (rename the repo,
 Python+Node buckify proof, cell-alias spike, third-party-importer derisk) are
 **not** part of this hoist; they stay in `template.python-project`.
+
+PACKAGE_HOME (`~/.claude/design-rules.kb/reusable-code-lives-in-a-package.md`,
+2026-12-21) lands the `packages/` slice at personal-global scope; the hoist
+should absorb or cite it rather than restate it.

@@ -1,0 +1,39 @@
+---
+label: PACKAGE_HOME
+standing: agent
+force: should
+why:
+- a-library-is-born-at-the-second-instance.md
+- ../docs/dev/claims.kb/design/a-convention-makes-names-findable.md
+---
+
+# Reusable code lives at packages/{ecosystem}/{package}/
+
+Code with a second caller, or that runs unattended, is
+a package in the repo that owns it. The ecosystem is the registry the
+package is shaped for, published or not, so each tool's workspace glob
+is exact (`packages/pypi/*`):
+
+- `pypi/` -- a uv project, tests beside the code
+- `psgallery/` -- a manifest module (`.psd1` + `.psm1`), Pester tests
+- `npm/`, `crates/` -- a pnpm or cargo workspace member (names beyond `pypi`
+  and `npm` are open: `~/.claude/open-questions.kb/ecosystem-directory-names.md`)
+
+A repo whose packages are all one ecosystem still gets the level.
+
+The package's directory is its distribution name, and the distribution and
+import names match as closely as the ecosystem allows.
+
+> [!@bukzor] 2026-12-21, sensatim, on directory = distribution name rather
+> than import name: "Correct. Normally I want these to exactly match, or as
+> close as possible."
+
+Diagnostic: about to copy a function between scripts, write a script
+beside the thing it serves, or deploy code that has no test.
+
+A one-shot stays with the work that needed it and imports from the
+package. Deployment calls the package; it does not hold the code.
+
+Where `git-caution` is not `personal` or `solo`, the repo's layout wins.
+
+> [!DRAFT] agent-authored 2026-12-21, vetoable

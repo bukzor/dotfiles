@@ -4,6 +4,7 @@ triggers:
       - ~/.claude/design-rules.kb/inline-trivial-wrappers.md
       - ~/.claude/design-rules.kb/comments-target-a-cold-reader.md
       - ~/.claude/design-rules.kb/double-dash-not-emdash.md
+      - ~/.claude/design-rules.kb/reusable-code-lives-in-a-package.md
       - ~/.claude/reference.kb/bulk-edits.md
 ---
 
