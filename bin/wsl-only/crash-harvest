@@ -1,0 +1,6 @@
+#!/bin/bash
+# crash-harvest [ARGS...] -- run the crash harvester by hand, unelevated (it
+# skips the admin-only dumps; the installed SYSTEM task adds them later).
+# ARGS go to harvest.ps1 in pc-forensics; see Get-Help there.
+set -euo pipefail
+exec powershell "$HOME/claude/pc-forensics/packages/psgallery/PcForensics/recorders/harvest.ps1" "$@"

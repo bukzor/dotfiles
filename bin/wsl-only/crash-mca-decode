@@ -1,0 +1,3 @@
+#!/bin/bash
+# Runs the console script of this name from pc-forensics' crash-recorder package.
+exec uv run -q --project "$HOME/claude/pc-forensics/packages/pypi/crash-recorder" "${0##*/}" "$@"

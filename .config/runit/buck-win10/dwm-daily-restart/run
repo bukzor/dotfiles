@@ -12,7 +12,9 @@ PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 MAX_AGE_MIN=$((24 * 60))
 MAX_OTHER_MB=2048  # idle desktop ~400-900; Deadlock alone ~5000+
 INTERVAL=600
-PROBE=$(iconv -f UTF-8 -t UTF-16LE dwm-probe.ps1 | base64 -w0)  # cwd: service dir
+MODULE=$(wslpath -w /home/bukzor/claude/pc-forensics/packages/psgallery/PcForensics/PcForensics.psd1)
+PROBE=$( { echo "Import-Module '$MODULE'"; cat dwm-probe.ps1; } |  # cwd: service dir
+  iconv -f UTF-8 -t UTF-16LE | base64 -w0)
 
 log() { echo "$(date -Is) $*"; }
 probe() { chpst -u bukzor "$PS" -NoProfile -NonInteractive -EncodedCommand "$PROBE" | tr -d '\r'; }
