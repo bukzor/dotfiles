@@ -1,9 +1,10 @@
 ---
-species: question
+species: veto
 raised: 2026-12-22
+default: "Buck2 is the plan of record (LLC stack since 2026-01-29); the 2025-09 Pants ADR is superseded"
 ---
 
-# Which build system is on record, and is it in the Bazel family at all
+# The build system of record is Buck2; the Pants ADR is superseded
 
 The record disagrees with itself:
 
