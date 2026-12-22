@@ -239,4 +239,4 @@ Please read and consider slotting them.
       step at current pace) so `--since` baselines land near any moment.
       Bounded by the usage API's 429 rate limit; readings are already
       written at full fidelity, only their density can improve.
-- [x] The WSL boot task is declared, limited: `~/.config/intent.d/wsl-boot-at-logon/windows-task.xml`, applied by `intent.d-apply` as `\intent.d\wsl-boot-at-logon` (2026-12-21). Its predecessor `\WSL Alpine boot` awaits an elevated delete
+- [x] The WSL boot task is declared, limited: `~/.config/intent.d/wsl-boot-at-logon/windows-task.xml`, applied by `intent.d-apply` as `\intent.d\wsl-boot-at-logon` (2026-12-21); `\WSL Alpine boot` deleted 2026-12-22
