@@ -7,4 +7,5 @@ shims.exclude = ["corepack"] # `pnpm add -g corepack` owns corepack
 tool_update.global_auto = true # moves "latest" to the newest release daily
 
 [tools]
+buck2 = "2026-12-15"
 node = "latest"
