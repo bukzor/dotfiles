@@ -11,6 +11,11 @@ The record disagrees with itself:
   "Accepted", annual review in September, now overdue) adopts **Pants 2**
   and rules Buck2 out "Never" because its prelude needed a git submodule.
   That reason is obsolete: Buck2 now ships a bundled prelude.
+- `private.bukzor-llc/strategy.kb/tech-stack.md` (status active) has listed
+  "**Buck2** — build system" since the LLC's founding commit (02c8776,
+  2026-01-29), four months after the Pants ADR: "Buck2 = handles complex
+  builds, crate organization". That is the most recent explicit pick, so
+  the Pants ADR looks superseded in fact, if not on paper.
 - The user, 2026-05-15 (quoted in
   `prototype.chatfs/.claude/ideas.kb/2026-05-16-000-buck2-migration.md`):
   "I intend at some nebulous 'later date' to move my stuff onto Buck2."
