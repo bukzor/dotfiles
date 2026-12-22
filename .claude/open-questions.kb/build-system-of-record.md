@@ -35,6 +35,12 @@ Still open after the 2026-12-22 sycophancy check:
   pnpm) plus a task runner, until a cross-language dependency edge forces a
   build graph.
 
+  Partly answered 2026-12-22: Buck2 adopted for the dotfiles' fact
+  builder ("let's bite the bullet with buck2, i think?"), per
+  `private.bukzor-llc/strategy.kb/configuration-specialization.md`. That
+  first use also leans the Buck2-or-Bazel question towards Buck2. For code
+  repos, when to adopt stays open.
+
 Affected: the Pants ADR's status (superseded or not), the template repo's
 Buck2 todo, and the specialization layer's build-system adapter. That
 adapter's design does not depend on the answer: the layer sits below any
